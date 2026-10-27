@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ZEUS MUSiC",
+  "version": "0.9.0",
+  "identifier": "net.zeusinsights.music",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "shortDescription": "Self-hosted music player",
+    "longDescription": "ZEUS MUSiC · Self-hosted music player",
+    "publisher": "Zeus Insights",
+    "copyright": "© 2026 Zeus Insights",
+    "license": "GPL-3.0-only",
+    "macOS": {
+      "signingIdentity": "-"
+    },
+    "iOS": {
+      "developmentTeam": ""
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

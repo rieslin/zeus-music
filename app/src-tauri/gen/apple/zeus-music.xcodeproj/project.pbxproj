@@ -1,0 +1,512 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		172D2CAE7FD0738D204264A8 /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F0594C4043ADF925F975130D /* AudioToolbox.framework */; };
+		1ABD2E898557B28A8BD29501 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D8CA00E3063D73D39E1E01E1 /* Security.framework */; };
+		34B5288BF25D2C20C0E5A57D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = CE2752A40347BF20AA5D4F33 /* LaunchScreen.storyboard */; };
+		38EE5DD89FD8AD026D6E0AEC /* AVKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A35EB4D3B38BC10D318DF3AD /* AVKit.framework */; };
+		46F6FB4A845598C263C34E1C /* MediaPlayer.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F537FC151CD7E49C57CB4400 /* MediaPlayer.framework */; };
+		6DAD3ABC54C5C7B02248D7D0 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0569ADB244DF37B6223730FE /* UIKit.framework */; };
+		707EF66892CDDD5D1B07E1F4 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7C1EA50D7540E1F3CF960182 /* QuartzCore.framework */; };
+		756938C32A8A4957C73C20CA /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 90820146FDF05D295D24FE16 /* assets */; };
+		76710CA707DD3FEAE94AC9D9 /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 7F6D69E5DAAED47216DFD594 /* libapp.a */; };
+		82DE222D16D8975BCA976F53 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BFFA0BF2B483B65078ABA8FD /* CoreGraphics.framework */; };
+		AB948DCFCE026A336D8F22EC /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 73AEAC98B68EF220F20D882B /* main.mm */; };
+		B75E045B023E8337F8775594 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CB0A4DB5C1FDE3E65B7FB32E /* WebKit.framework */; };
+		BF569A5955A3F6A1513774F9 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B661D3C3102E3A7EF267D308 /* Metal.framework */; };
+		F0A4F218307F6E99BEE4E7FF /* AVFAudio.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A15D5F9E9AC1C50EC7A2B7D /* AVFAudio.framework */; };
+		F42C2D906C27223D74688892 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B3EA84A3F2053A333ECCB425 /* Assets.xcassets */; };
+		F7C46B1BD179A7A58F0C6DF5 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F0D6E718AB238DE06720E4B2 /* MetalKit.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0569ADB244DF37B6223730FE /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		11DF5D7A0FA91A4156C0B1E3 /* api.rs */ = {isa = PBXFileReference; path = api.rs; sourceTree = "<group>"; };
+		18DF1F65866FD2D06667A92D /* lyrics.rs */ = {isa = PBXFileReference; path = lyrics.rs; sourceTree = "<group>"; };
+		2140D3ECA63BEF04D4C4FDC7 /* zeus-music_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "zeus-music_iOS.entitlements"; sourceTree = "<group>"; };
+		24C26AB6E062FE793B918471 /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
+		263A0DF6D18FFBCB2587B0FB /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
+		2A15D5F9E9AC1C50EC7A2B7D /* AVFAudio.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFAudio.framework; path = System/Library/Frameworks/AVFAudio.framework; sourceTree = SDKROOT; };
+		2EBE27C9F7A718859E967084 /* testkit.rs */ = {isa = PBXFileReference; path = testkit.rs; sourceTree = "<group>"; };
+		3BE8A03A9C05E1A85C84D835 /* ios.rs */ = {isa = PBXFileReference; path = ios.rs; sourceTree = "<group>"; };
+		3F7FF73E8531C55DE88A2743 /* player.rs */ = {isa = PBXFileReference; path = player.rs; sourceTree = "<group>"; };
+		446418F28BFDAF65E06E9AAE /* stream.rs */ = {isa = PBXFileReference; path = stream.rs; sourceTree = "<group>"; };
+		4B521AB9269BC0019CD22BF3 /* dock.rs */ = {isa = PBXFileReference; path = dock.rs; sourceTree = "<group>"; };
+		5C85F29373ECB6FED559A9C1 /* zeus-music_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "zeus-music_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		73AEAC98B68EF220F20D882B /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		79EE517865A002D885A92C11 /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
+		7C1EA50D7540E1F3CF960182 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		7F6D69E5DAAED47216DFD594 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
+		90820146FDF05D295D24FE16 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
+		9A8F46F04B072E3A81B32F63 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A35EB4D3B38BC10D318DF3AD /* AVKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVKit.framework; path = System/Library/Frameworks/AVKit.framework; sourceTree = SDKROOT; };
+		A77899685F3C11D1A0C132C3 /* taskbar.rs */ = {isa = PBXFileReference; path = taskbar.rs; sourceTree = "<group>"; };
+		A79EDDEA2FCCAC6F03040D89 /* config.rs */ = {isa = PBXFileReference; path = config.rs; sourceTree = "<group>"; };
+		B3EA84A3F2053A333ECCB425 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B661D3C3102E3A7EF267D308 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		BFFA0BF2B483B65078ABA8FD /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		C0497CF5EF323CB51A471041 /* macos.rs */ = {isa = PBXFileReference; path = macos.rs; sourceTree = "<group>"; };
+		CB0A4DB5C1FDE3E65B7FB32E /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		CE2752A40347BF20AA5D4F33 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		D8CA00E3063D73D39E1E01E1 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		F0594C4043ADF925F975130D /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = System/Library/Frameworks/AudioToolbox.framework; sourceTree = SDKROOT; };
+		F0D6E718AB238DE06720E4B2 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		F537FC151CD7E49C57CB4400 /* MediaPlayer.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MediaPlayer.framework; path = System/Library/Frameworks/MediaPlayer.framework; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A30CE52B15E7E22A903F3197 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				76710CA707DD3FEAE94AC9D9 /* libapp.a in Frameworks */,
+				82DE222D16D8975BCA976F53 /* CoreGraphics.framework in Frameworks */,
+				BF569A5955A3F6A1513774F9 /* Metal.framework in Frameworks */,
+				F7C46B1BD179A7A58F0C6DF5 /* MetalKit.framework in Frameworks */,
+				707EF66892CDDD5D1B07E1F4 /* QuartzCore.framework in Frameworks */,
+				1ABD2E898557B28A8BD29501 /* Security.framework in Frameworks */,
+				6DAD3ABC54C5C7B02248D7D0 /* UIKit.framework in Frameworks */,
+				B75E045B023E8337F8775594 /* WebKit.framework in Frameworks */,
+				F0A4F218307F6E99BEE4E7FF /* AVFAudio.framework in Frameworks */,
+				172D2CAE7FD0738D204264A8 /* AudioToolbox.framework in Frameworks */,
+				46F6FB4A845598C263C34E1C /* MediaPlayer.framework in Frameworks */,
+				38EE5DD89FD8AD026D6E0AEC /* AVKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4678ADC5A478C08490298A22 /* src */ = {
+			isa = PBXGroup;
+			children = (
+				11DF5D7A0FA91A4156C0B1E3 /* api.rs */,
+				A79EDDEA2FCCAC6F03040D89 /* config.rs */,
+				4B521AB9269BC0019CD22BF3 /* dock.rs */,
+				3BE8A03A9C05E1A85C84D835 /* ios.rs */,
+				24C26AB6E062FE793B918471 /* lib.rs */,
+				18DF1F65866FD2D06667A92D /* lyrics.rs */,
+				C0497CF5EF323CB51A471041 /* macos.rs */,
+				79EE517865A002D885A92C11 /* main.rs */,
+				3F7FF73E8531C55DE88A2743 /* player.rs */,
+				446418F28BFDAF65E06E9AAE /* stream.rs */,
+				A77899685F3C11D1A0C132C3 /* taskbar.rs */,
+				2EBE27C9F7A718859E967084 /* testkit.rs */,
+			);
+			name = src;
+			path = ../../src;
+			sourceTree = "<group>";
+		};
+		504534547F55392499BB97E1 /* Externals */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Externals;
+			sourceTree = "<group>";
+		};
+		6F10D02A985E587B313AA7A7 /* zeus-music_iOS */ = {
+			isa = PBXGroup;
+			children = (
+				9A8F46F04B072E3A81B32F63 /* Info.plist */,
+				2140D3ECA63BEF04D4C4FDC7 /* zeus-music_iOS.entitlements */,
+			);
+			path = "zeus-music_iOS";
+			sourceTree = "<group>";
+		};
+		8F00299BC217FAE8F01F4542 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				F1061A70B668610CAF40D252 /* zeus-music */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		9C8A1BB8E275076845E37A90 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5C85F29373ECB6FED559A9C1 /* zeus-music_iOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AEEA905289E48BE46652E085 /* bindings */ = {
+			isa = PBXGroup;
+			children = (
+				263A0DF6D18FFBCB2587B0FB /* bindings.h */,
+			);
+			path = bindings;
+			sourceTree = "<group>";
+		};
+		B6E1B469F2D8447489392C46 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				F0594C4043ADF925F975130D /* AudioToolbox.framework */,
+				2A15D5F9E9AC1C50EC7A2B7D /* AVFAudio.framework */,
+				A35EB4D3B38BC10D318DF3AD /* AVKit.framework */,
+				BFFA0BF2B483B65078ABA8FD /* CoreGraphics.framework */,
+				7F6D69E5DAAED47216DFD594 /* libapp.a */,
+				F537FC151CD7E49C57CB4400 /* MediaPlayer.framework */,
+				B661D3C3102E3A7EF267D308 /* Metal.framework */,
+				F0D6E718AB238DE06720E4B2 /* MetalKit.framework */,
+				7C1EA50D7540E1F3CF960182 /* QuartzCore.framework */,
+				D8CA00E3063D73D39E1E01E1 /* Security.framework */,
+				0569ADB244DF37B6223730FE /* UIKit.framework */,
+				CB0A4DB5C1FDE3E65B7FB32E /* WebKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		C1BAAE2F83BEE5C106028643 = {
+			isa = PBXGroup;
+			children = (
+				90820146FDF05D295D24FE16 /* assets */,
+				B3EA84A3F2053A333ECCB425 /* Assets.xcassets */,
+				CE2752A40347BF20AA5D4F33 /* LaunchScreen.storyboard */,
+				504534547F55392499BB97E1 /* Externals */,
+				8F00299BC217FAE8F01F4542 /* Sources */,
+				4678ADC5A478C08490298A22 /* src */,
+				6F10D02A985E587B313AA7A7 /* zeus-music_iOS */,
+				B6E1B469F2D8447489392C46 /* Frameworks */,
+				9C8A1BB8E275076845E37A90 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F1061A70B668610CAF40D252 /* zeus-music */ = {
+			isa = PBXGroup;
+			children = (
+				73AEAC98B68EF220F20D882B /* main.mm */,
+				AEEA905289E48BE46652E085 /* bindings */,
+			);
+			path = "zeus-music";
+			sourceTree = "<group>";
+		};
+		"TEMP_40640A8F-DA9F-45CF-912F-82267D8648A3" /* arm64 */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = arm64;
+			sourceTree = "<group>";
+		};
+		"TEMP_C54F11C2-8726-451A-BAEA-CC3E3DFA6DEE" /* x86_64 */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = x86_64;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		37E9D5586DFB3C958610760B /* zeus-music_iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DA9C3230225C0F4B58AFF4C2 /* Build configuration list for PBXNativeTarget "zeus-music_iOS" */;
+			buildPhases = (
+				10654ECEFF65E3EACAAC4A1B /* Build Rust Code */,
+				BD594B989641161C828A34CB /* Sources */,
+				994FDFDE24203AC0EC5C19B3 /* Resources */,
+				A30CE52B15E7E22A903F3197 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "zeus-music_iOS";
+			packageProductDependencies = (
+			);
+			productName = "zeus-music_iOS";
+			productReference = 5C85F29373ECB6FED559A9C1 /* zeus-music_iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		20866BE1B0F228C33FF5B948 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 20A26B5AECB4FAB957CBF7BF /* Build configuration list for PBXProject "zeus-music" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C1BAAE2F83BEE5C106028643;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 9C8A1BB8E275076845E37A90 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				37E9D5586DFB3C958610760B /* zeus-music_iOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		994FDFDE24203AC0EC5C19B3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F42C2D906C27223D74688892 /* Assets.xcassets in Resources */,
+				34B5288BF25D2C20C0E5A57D /* LaunchScreen.storyboard in Resources */,
+				756938C32A8A4957C73C20CA /* assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		10654ECEFF65E3EACAAC4A1B /* Build Rust Code */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust Code";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a",
+				"$(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "npm run -- tauri ios xcode-script -v --platform \"${PLATFORM_DISPLAY_NAME:?}\" --sdk-root \"${SDKROOT:?}\" --framework-search-paths \"${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration \"${CONFIGURATION:?}\" ${FORCE_COLOR} ${ARCHS:?}\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BD594B989641161C828A34CB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB948DCFCE026A336D8F22EC /* main.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		7504967E9CD2E6E1EF820190 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "zeus-music_iOS/zeus-music_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "zeus-music_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = net.zeusinsights.music;
+				PRODUCT_NAME = "ZEUS MUSiC";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+				DEVELOPMENT_TEAM = "";
+			};
+			name = release;
+		};
+		84020F5320D04749E2A5CFFE /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = debug;
+		};
+		9D10CD8891A1E6EECF1E0E31 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = release;
+		};
+		E5EEB83A72CF139295E7D7CF /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "zeus-music_iOS/zeus-music_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "zeus-music_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = net.zeusinsights.music;
+				PRODUCT_NAME = "ZEUS MUSiC";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+				DEVELOPMENT_TEAM = "";
+			};
+			name = debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		20A26B5AECB4FAB957CBF7BF /* Build configuration list for PBXProject "zeus-music" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				84020F5320D04749E2A5CFFE /* debug */,
+				9D10CD8891A1E6EECF1E0E31 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+		DA9C3230225C0F4B58AFF4C2 /* Build configuration list for PBXNativeTarget "zeus-music_iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E5EEB83A72CF139295E7D7CF /* debug */,
+				7504967E9CD2E6E1EF820190 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 20866BE1B0F228C33FF5B948 /* Project object */;
+}

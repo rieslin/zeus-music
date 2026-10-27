@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged by Tauri into the macOS app's Info.plist.
+     Transport security: self-hosted music servers are usually plain HTTP. By default the system allows
+     plain HTTP only to private home-network addresses, which leaves out Tailscale addresses (100.x),
+     so plain HTTP loads are allowed. Do not add NSAllowsLocalNetworking: when present, the system
+     ignores NSAllowsArbitraryLoads. -->
+<plist version="1.0">
+<dict>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+</dict>
+</plist>

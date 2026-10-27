@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged by Tauri into the iOS app's Info.plist.
+     Audio background mode: playback goes on with the screen locked or another app in front.
+     Transport security: self-hosted music servers are usually plain HTTP, by address or by name
+     (home network, Tailscale 100.x), so plain HTTP loads are allowed. Do not add NSAllowsLocalNetworking:
+     when present, the system ignores NSAllowsArbitraryLoads and Tailscale addresses are blocked.
+     The local network usage text is shown when the system asks to allow home-network access. -->
+<plist version="1.0">
+<dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>ZEUS MUSiC 需要通过本地网络连接音乐服务器。</string>
+</dict>
+</plist>

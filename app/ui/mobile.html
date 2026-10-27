@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-Hans" data-theme="dark" data-platform="ios">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>ZEUS MUSiC</title>
+<script>
+  /* Apply the saved theme before first paint (same setting as the desktop app) */
+  (() => {
+    let pref = 'system';
+    try { pref = JSON.parse(localStorage.getItem('zeus:theme')) || 'system'; } catch (e) { /* default */ }
+    const dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+
+<!-- Icon set: 24 px grid, 1.75 stroke, round caps and joins (shared with the desktop app) -->
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M5.5 9 12 15.5 18.5 9"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4.5 10.2 12 4l7.5 6.2V19a1 1 0 0 1-1 1H15v-5.5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1V20H5.5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-home-fill" viewBox="0 0 24 24"><path fill="currentColor" d="M4.5 10.2 12 4l7.5 6.2V19a1 1 0 0 1-1 1H15v-5.5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1V20H5.5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/></symbol>
+    <symbol id="i-search-bold" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3" stroke-width="2.6"/><path d="m15.6 15.6 4.4 4.4" stroke-width="2.6"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><rect x="7.5" y="7.5" width="12.5" height="12.5" rx="2"/><path d="M4 16.5V5.5A1.5 1.5 0 0 1 5.5 4h11"/></symbol>
+    <symbol id="i-library-fill" viewBox="0 0 24 24"><rect fill="currentColor" x="7.5" y="7.5" width="12.5" height="12.5" rx="2"/><path d="M4 16.5V5.5A1.5 1.5 0 0 1 5.5 4h11"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="6.5" y="5" width="3.8" height="14" rx="1.1"/><rect fill="currentColor" stroke="none" x="13.7" y="5" width="3.8" height="14" rx="1.1"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.5 6.4v11.2a.9.9 0 0 0 1.4.75l8.3-5.6a.9.9 0 0 0 0-1.5L6.9 5.65a.9.9 0 0 0-1.4.75z"/><rect fill="currentColor" stroke="none" x="16.6" y="5.3" width="2.3" height="13.4" rx="1.15"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M18.5 6.4v11.2a.9.9 0 0 1-1.4.75l-8.3-5.6a.9.9 0 0 1 0-1.5l8.3-5.6a.9.9 0 0 1 1.4.75z"/><rect fill="currentColor" stroke="none" x="5.1" y="5.3" width="2.3" height="13.4" rx="1.15"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3.5 7h3.2a4 4 0 0 1 3.3 1.75l4 5.5A4 4 0 0 0 17.3 16h3.2"/><path d="M3.5 16h3.2a4 4 0 0 0 2.6-1"/><path d="M14.7 8a4 4 0 0 1 2.6-1h3.2"/><path d="m18 4.5 2.5 2.5L18 9.5"/><path d="m18 13.5 2.5 2.5-2.5 2.5"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 11.5V10a3.5 3.5 0 0 1 3.5-3.5H19"/><path d="m16 3.5 3 3-3 3"/><path d="M20 12.5V14a3.5 3.5 0 0 1-3.5 3.5H5"/><path d="m8 20.5-3-3 3-3"/></symbol>
+    <symbol id="i-repeat-one" viewBox="0 0 24 24"><path d="M4 11.5V10a3.5 3.5 0 0 1 3.5-3.5H19"/><path d="m16 3.5 3 3-3 3"/><path d="M20 12.5V14a3.5 3.5 0 0 1-3.5 3.5H5"/><path d="m8 20.5-3-3 3-3"/><path d="M11 10.6 12.4 9.7v4.8"/></symbol>
+    <symbol id="i-lyrics" viewBox="0 0 24 24"><path d="M5.5 5h13A1.5 1.5 0 0 1 20 6.5v8.5a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 3.5v-3.5h-1A1.5 1.5 0 0 1 4 15V6.5A1.5 1.5 0 0 1 5.5 5z"/><path d="M8 9.2h8M8 12.6h5"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h16M4 11h16M4 16h7.5"/><path fill="currentColor" stroke="none" d="M14.5 14.1v5.8a.6.6 0 0 0 .9.5l4.6-2.9a.6.6 0 0 0 0-1l-4.6-2.9a.6.6 0 0 0-.9.5z"/></symbol>
+    <symbol id="i-next-up" viewBox="0 0 24 24"><path d="M4 6h16M4 11h9M4 16h9"/><path d="M16.5 12.5v7M13 16h7"/></symbol>
+    <symbol id="i-play-next" viewBox="0 0 24 24"><path d="M4 11h9M4 16h9"/><path fill="currentColor" stroke="none" d="M14.5 3.6v6.8a.6.6 0 0 0 .9.5l5.2-3.4a.6.6 0 0 0 0-1l-5.2-3.4a.6.6 0 0 0-.9.5z"/><path d="M4 6h6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="currentColor" stroke="none"/><path d="m8.2 12.2 2.6 2.6 5-5.2" stroke="var(--on-check, #131313)" stroke-width="2"/></symbol>
+    <symbol id="i-playlist-add" viewBox="0 0 24 24"><path d="M4 6h11M4 10.5h11M4 15h6.5"/><path d="M17 12.5v7M13.5 16h7"/></symbol>
+    <symbol id="i-minus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 5v14M4 16l3 3 3-3"/><path d="M13 7h7M13 12h5M13 17h3"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.6V12l2.9 1.9"/></symbol>
+    <symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.3"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 17.5V6.2l10-2.2v11.3"/><circle cx="6.8" cy="17.5" r="2.3"/><circle cx="16.8" cy="15.3" r="2.3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="3.8"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></symbol>
+    <symbol id="i-playlist" viewBox="0 0 24 24"><path d="M4 6h11M4 10.5h11M4 15h6.5"/><circle cx="15.2" cy="17.6" r="2.2"/><path d="M17.4 17.6V9.4l2.6-.9"/></symbol>
+    <symbol id="i-album" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><circle cx="12" cy="12" r="4"/><circle fill="currentColor" stroke="none" cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.11 4.95 L10.58 2.51 L13.42 2.51 L13.89 4.95 L15.65 5.68 L17.71 4.28 L19.72 6.29 L18.32 8.35 L19.05 10.11 L21.49 10.58 L21.49 13.42 L19.05 13.89 L18.32 15.65 L19.72 17.71 L17.71 19.72 L15.65 18.32 L13.89 19.05 L13.42 21.49 L10.58 21.49 L10.11 19.05 L8.35 18.32 L6.29 19.72 L4.28 17.71 L5.68 15.65 L4.95 13.89 L2.51 13.42 L2.51 10.58 L4.95 10.11 L5.68 8.35 L4.28 6.29 L6.29 4.28 L8.35 5.68 Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+    <symbol id="i-devices" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="9.5" height="15" rx="2"/><path d="M7.2 16.6h2.1"/><rect x="15" y="7.5" width="5.5" height="12" rx="1.5"/><circle cx="17.75" cy="15.1" r="1.4"/><path d="M17.75 10.3v.2"/></symbol>
+    <symbol id="i-airplay" viewBox="0 0 24 24"><path d="M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-2"/><path fill="currentColor" stroke="none" d="M11.3 13.4a.9.9 0 0 1 1.4 0l4 5.1a.9.9 0 0 1-.7 1.5H8a.9.9 0 0 1-.7-1.5z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 17.6h2"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4.5 16.5v-4a7.5 7.5 0 0 1 15 0v4"/><rect x="3.5" y="14" width="4" height="6.5" rx="1.5"/><rect x="16.5" y="14" width="4" height="6.5" rx="1.5"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.2"/><circle cx="12" cy="14.3" r="3.1"/><circle cx="12" cy="7.5" r="1"/></symbol>
+  </defs>
+</svg>
+
+<div class="screen" id="screen">
+
+  <!-- Page area: one view at a time, chosen by the hash route -->
+  <div class="page" id="page">
+    <div class="page-chrome" id="pageChrome" aria-hidden="true"></div>
+    <header class="navbar" id="navbar">
+      <button class="icon-btn nav-back" data-act="back" aria-label="返回"><svg class="i"><use href="#i-back"/></svg></button>
+      <div class="nav-title ell" id="navTitle"></div>
+      <div class="nav-right" id="navRight"></div>
+    </header>
+    <div class="scroller" id="scroller">
+      <div class="view" id="view"></div>
+    </div>
+  </div>
+
+  <!-- Mini player: sits directly above the tab bar -->
+  <div class="mini" id="mini" role="button" tabindex="0" aria-label="打开正在播放" data-act="open-now" hidden>
+    <div class="mini-art" id="miniArt"></div>
+    <div class="mini-text">
+      <div class="mini-title ell" id="miniTitle"></div>
+      <div class="mini-artist ell" id="miniArtist"></div>
+    </div>
+    <button class="icon-btn mini-dev" data-act="devices" aria-label="连接设备"><svg class="i"><use href="#i-devices"/></svg></button>
+    <button class="icon-btn mini-play" data-act="toggle-play" aria-label="播放"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
+    <div class="mini-progress" aria-hidden="true"><div class="mini-fill" id="miniFill"></div></div>
+  </div>
+
+  <!-- Tab bar -->
+  <nav class="tabbar" id="tabbar" aria-label="主导航">
+    <button class="tab" data-tab="home" aria-label="首页">
+      <svg class="i i-off"><use href="#i-home"/></svg><svg class="i i-on"><use href="#i-home-fill"/></svg><span>首页</span>
+    </button>
+    <button class="tab" data-tab="search" aria-label="搜索">
+      <svg class="i i-off"><use href="#i-search"/></svg><svg class="i i-on"><use href="#i-search-bold"/></svg><span>搜索</span>
+    </button>
+    <button class="tab" data-tab="library" aria-label="音乐库">
+      <svg class="i i-off"><use href="#i-library"/></svg><svg class="i i-on"><use href="#i-library-fill"/></svg><span>音乐库</span>
+    </button>
+  </nav>
+
+  <!-- Now playing: full-screen sheet -->
+  <section class="sheet now" id="npSheet" aria-label="正在播放" aria-hidden="true" inert>
+    <div class="now-bg" id="nowBg" aria-hidden="true"></div>
+    <header class="sheet-top">
+      <button class="icon-btn" data-act="close-now" aria-label="收起正在播放"><svg class="i"><use href="#i-chevron-down"/></svg></button>
+      <div class="sheet-top-text">
+        <div class="sheet-top-label" id="nowCtxLabel">正在播放</div>
+        <div class="sheet-top-title ell" id="nowCtxTitle"></div>
+      </div>
+      <button class="icon-btn" data-act="now-menu" aria-label="更多操作"><svg class="i"><use href="#i-more"/></svg></button>
+    </header>
+    <div class="now-body">
+      <div class="now-art" id="nowArt"></div>
+      <div class="now-meta">
+        <div class="now-text">
+          <div class="now-title" id="nowTitle"></div>
+          <button class="now-artist ell" id="nowArtist" data-act="now-artist"></button>
+        </div>
+        <button class="icon-btn" data-act="now-add" aria-label="添加到歌单"><svg class="i"><use href="#i-plus-circle"/></svg></button>
+      </div>
+      <div class="seek" id="nowSeek">
+        <div class="seek-bar" data-seek>
+          <div class="seek-track"><div class="seek-fill"></div></div><div class="seek-thumb"></div>
+        </div>
+        <div class="seek-times"><span class="tnum" data-cur>0:00</span><span class="tnum" data-rem>0:00</span></div>
+      </div>
+      <div class="now-controls">
+        <button class="ctl toggle" data-act="shuffle" aria-label="随机播放" aria-pressed="false"><svg class="i"><use href="#i-shuffle"/></svg></button>
+        <button class="ctl ctl-skip" data-act="prev" aria-label="上一首"><svg class="i"><use href="#i-prev"/></svg></button>
+        <button class="ctl ctl-play" data-act="toggle-play" aria-label="播放"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
+        <button class="ctl ctl-skip" data-act="next" aria-label="下一首"><svg class="i"><use href="#i-next"/></svg></button>
+        <button class="ctl toggle" data-act="repeat" aria-label="循环播放" aria-pressed="false"><svg class="i i-rep"><use href="#i-repeat"/></svg><svg class="i i-rep1"><use href="#i-repeat-one"/></svg></button>
+      </div>
+      <div class="now-route" id="nowRoute" hidden></div>
+      <div class="now-foot">
+        <button class="foot-btn" data-act="devices"><svg class="i"><use href="#i-devices"/></svg><span>设备</span></button>
+        <button class="foot-btn" id="btnLyrics" data-act="open-lyrics"><svg class="i"><use href="#i-lyrics"/></svg><span>歌词</span></button>
+        <button class="foot-btn" data-act="open-queue"><svg class="i"><use href="#i-queue"/></svg><span>队列</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lyrics: its own full-screen view above now playing -->
+  <section class="sheet lyrics" id="lySheet" aria-label="歌词" aria-hidden="true" inert>
+    <div class="now-bg" id="lyBg" aria-hidden="true"></div>
+    <header class="sheet-top">
+      <button class="icon-btn" data-act="close-lyrics" aria-label="收起歌词"><svg class="i"><use href="#i-chevron-down"/></svg></button>
+      <div class="sheet-top-text">
+        <div class="sheet-top-title ell" id="lyTitle"></div>
+        <div class="sheet-top-label ell" id="lyArtist"></div>
+      </div>
+      <span class="sheet-top-spacer"></span>
+    </header>
+    <div class="ly-scroll" id="lyScroll"><div class="ly-lines" id="lyLines"></div></div>
+    <div class="ly-foot">
+      <div class="seek" id="lySeek">
+        <div class="seek-bar" data-seek>
+          <div class="seek-track"><div class="seek-fill"></div></div><div class="seek-thumb"></div>
+        </div>
+        <div class="seek-times"><span class="tnum" data-cur>0:00</span><span class="tnum" data-rem>0:00</span></div>
+      </div>
+      <div class="ly-controls">
+        <button class="ctl ctl-skip" data-act="prev" aria-label="上一首"><svg class="i"><use href="#i-prev"/></svg></button>
+        <button class="ctl ctl-play" data-act="toggle-play" aria-label="播放"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
+        <button class="ctl ctl-skip" data-act="next" aria-label="下一首"><svg class="i"><use href="#i-next"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Queue: its own full-screen view above now playing -->
+  <section class="sheet queue" id="qSheet" aria-label="播放队列" aria-hidden="true" inert>
+    <header class="sheet-top">
+      <button class="icon-btn" data-act="close-queue" aria-label="收起播放队列"><svg class="i"><use href="#i-chevron-down"/></svg></button>
+      <div class="sheet-top-text"><div class="sheet-top-title">播放队列</div></div>
+      <span class="sheet-top-spacer"></span>
+    </header>
+    <div class="q-scroll" id="qScroll"><div id="qList"></div></div>
+    <div class="q-foot">
+      <button class="q-toggle toggle" data-act="shuffle" aria-pressed="false"><svg class="i"><use href="#i-shuffle"/></svg><span>随机播放</span></button>
+      <button class="ctl ctl-play" data-act="toggle-play" aria-label="播放"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
+      <button class="q-toggle toggle" data-act="repeat" aria-pressed="false"><svg class="i i-rep"><use href="#i-repeat"/></svg><svg class="i i-rep1"><use href="#i-repeat-one"/></svg><span data-repeat-label>循环播放</span></button>
+    </div>
+  </section>
+
+  <!-- Action sheet and dialog -->
+  <div class="backdrop" id="backdrop" hidden></div>
+  <div class="action-sheet" id="actionSheet" role="dialog" aria-modal="true" hidden></div>
+  <div class="dialog" id="dialog" role="dialog" aria-modal="true" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</div>
+
+<!-- Connection screen: shown until a server connection exists and the library is loaded -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <img class="gate-mark wordmark-dark" src="brand/lockup_on-dark.svg" alt="ZEUS MUSiC"><img class="gate-mark wordmark-light" src="brand/lockup_on-light.svg" alt="ZEUS MUSiC">
+    <p class="gate-desc">自托管音乐播放器</p>
+    <div id="gateLoading" class="gate-loading" hidden><span class="spinner" aria-hidden="true"></span><span id="gateLoadingText">正在载入音乐库</span></div>
+    <form id="loginForm" class="gate-form" hidden autocomplete="off">
+      <h1 class="gate-title">连接音乐服务器</h1>
+      <p class="gate-text">输入 Navidrome 服务器的地址与账号。本机不保存密码，仅保存由密码生成的访问令牌。</p>
+      <label class="gate-field"><span class="field-label">服务器地址</span><input name="server" type="url" inputmode="url" placeholder="http://192.168.1.10:4533" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+      <label class="gate-field"><span class="field-label">用户名</span><input name="user" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+      <label class="gate-field"><span class="field-label">密码</span><input name="password" type="password"></label>
+      <p class="form-error" id="loginError" role="alert" hidden></p>
+      <button class="btn-primary" type="submit" id="loginSubmit">连接</button>
+    </form>
+    <div id="gateError" class="gate-form" hidden>
+      <h1 class="gate-title">无法载入音乐库</h1>
+      <p class="gate-text" id="gateErrorText"></p>
+      <button class="btn-primary" data-act="gate-retry">重试</button>
+      <button class="btn-secondary" data-act="gate-login">更换服务器</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/i18n-en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/library.js"></script>
+<script src="js/mobile.js"></script>
+</body>
+</html>

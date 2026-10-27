@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hans" data-taskbar="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEUS MUSiC 任务栏播放条</title>
+<link rel="stylesheet" href="dock.css">
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="6.5" y="5" width="3.8" height="14" rx="1.1"/><rect fill="currentColor" stroke="none" x="13.7" y="5" width="3.8" height="14" rx="1.1"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.5 6.4v11.2a.9.9 0 0 0 1.4.75l8.3-5.6a.9.9 0 0 0 0-1.5L6.9 5.65a.9.9 0 0 0-1.4.75z"/><rect fill="currentColor" stroke="none" x="16.6" y="5.3" width="2.3" height="13.4" rx="1.15"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M18.5 6.4v11.2a.9.9 0 0 1-1.4.75l-8.3-5.6a.9.9 0 0 1 0-1.5l8.3-5.6a.9.9 0 0 1 1.4.75z"/><rect fill="currentColor" stroke="none" x="5.1" y="5.3" width="2.3" height="13.4" rx="1.15"/></symbol>
+  </defs>
+</svg>
+<div class="dock" id="dock">
+  <button class="d-open" data-act="open" title="打开 ZEUS MUSiC" aria-label="打开 ZEUS MUSiC">
+    <span class="d-cover" id="dCover"></span>
+    <span class="d-text"><span class="d-title" id="dTitle"></span><span class="d-artist" id="dArtist"></span></span>
+    <span class="d-line" aria-hidden="true"><span class="d-fill" id="dFill"></span></span>
+  </button>
+  <div class="d-controls">
+    <button class="d-ctl" data-act="prev" title="上一首" aria-label="上一首"><svg class="i"><use href="#i-prev"/></svg></button>
+    <button class="d-ctl d-play" id="dPlay" data-act="toggle" title="播放" aria-label="播放"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
+    <button class="d-ctl" data-act="next" title="下一首" aria-label="下一首"><svg class="i"><use href="#i-next"/></svg></button>
+  </div>
+</div>
+<script src="js/i18n-en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/dock.js"></script>
+</body>
+</html>

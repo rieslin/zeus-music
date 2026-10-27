@@ -1,0 +1,43 @@
+/* ZEUS MUSiC · panel below the macOS menu bar item: cover, title and artist, progress, play controls.
+   Same markup as the Windows taskbar strip; the window has rounded corners of its own. */
+:root {
+  --bg: #181818; --ink: #f2f2f2; --ink-2: #a7a7a7;
+  --hover: rgba(255, 255, 255, .08); --press: rgba(255, 255, 255, .05);
+  --track: rgba(255, 255, 255, .16);
+  --red: #e60000;
+  --latin: -apple-system, "SF Pro Text", "Helvetica Neue";
+  --cjk: "PingFang SC", "Hiragino Sans GB";
+}
+:root[data-theme="light"] { --bg: #fbf9f5; --ink: #1c1b19; --ink-2: #6a6459; --hover: rgba(0, 0, 0, .06); --press: rgba(0, 0, 0, .04); --track: rgba(0, 0, 0, .12); }
+[lang="ja"] { --cjk: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "PingFang SC"; }
+[lang="zh-Hant"] { --cjk: "PingFang TC", "PingFang SC"; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--bg); }
+body { font: 400 12px/1.3 var(--latin), var(--cjk), sans-serif; color: var(--ink); user-select: none; cursor: default; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: default; }
+:focus { outline: none; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.i { width: 18px; height: 18px; fill: none; stroke: currentColor; flex: none; }
+
+.dock { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 12px; }
+.d-open { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 12px; padding: 0; text-align: left; border-radius: 6px; }
+.d-cover { grid-row: 1 / 3; width: 64px; height: 64px; border-radius: 5px; overflow: hidden; background: rgba(127, 127, 127, .22); }
+.d-cover img { width: 100%; height: 100%; object-fit: cover; display: block; animation: d-in 420ms cubic-bezier(.16, 1, .3, 1) both; -webkit-user-drag: none; }
+@keyframes d-in { from { opacity: 0; transform: scale(.94); } }
+.d-text { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.d-title, .d-artist { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-title { font-weight: 600; font-size: 13px; }
+.d-title:empty::before { content: "尚未播放"; font-weight: 400; color: var(--ink-2); }
+.d-artist { font-size: 12px; color: var(--ink-2); }
+.d-open:hover .d-title { text-decoration: underline; text-underline-offset: 2px; }
+.d-line { position: relative; height: 3px; margin-bottom: 6px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.d-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--red); }
+.d-controls { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.d-ctl { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); transition: background-color 100ms, transform 100ms; }
+.d-ctl:hover { background: var(--hover); }
+.d-ctl:active { background: var(--press); transform: scale(.94); }
+.d-play { background: var(--ink); color: var(--bg); }
+.d-play:hover { background: var(--ink); transform: scale(1.04); }
+.d-play .i-pause { display: none; }
+.is-playing .d-play .i-pause { display: block; }
+.is-playing .d-play .i-play { display: none; }

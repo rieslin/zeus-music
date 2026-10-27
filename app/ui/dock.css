@@ -1,0 +1,43 @@
+/* ZEUS MUSiC · taskbar player strip. Sits on the taskbar's own background, so the window is
+   transparent and only the content is drawn; hover states follow the taskbar's button style.
+   Colours follow the taskbar theme (Windows "system" light or dark mode). */
+:root {
+  --ink: #ffffff; --ink-2: rgba(255, 255, 255, .72);
+  --hover: rgba(255, 255, 255, .08); --press: rgba(255, 255, 255, .05);
+  --track: rgba(255, 255, 255, .16);
+  --red: #e60000;
+  --latin: "Segoe UI Variable Text", "Segoe UI";
+  --cjk: "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC";
+}
+[data-taskbar="light"] { --ink: #1c1b19; --ink-2: rgba(28, 27, 25, .66); --hover: rgba(0, 0, 0, .06); --press: rgba(0, 0, 0, .04); --track: rgba(0, 0, 0, .12); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; }
+body { font: 400 12px/1.3 var(--latin), var(--cjk), sans-serif; color: var(--ink); user-select: none; cursor: default; -webkit-font-smoothing: antialiased; }
+[lang="ja"] { --cjk: "Yu Gothic UI", "Yu Gothic", "Meiryo UI", "Microsoft YaHei UI"; }
+[lang="zh-Hant"] { --cjk: "Microsoft JhengHei UI", "Microsoft JhengHei", "Microsoft YaHei UI"; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: default; }
+:focus { outline: none; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.i { width: 16px; height: 16px; fill: none; stroke: currentColor; flex: none; }
+
+.dock { height: 100%; display: flex; align-items: center; gap: 2px; padding: 4px 0; }
+/* Content-sized: the controls follow the title directly; spare width stays transparent on the right */
+.d-open { position: relative; flex: 0 1 auto; min-width: 0; height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 4px; border-radius: 6px; text-align: left; transition: background-color 100ms; }
+.d-open:hover { background: var(--hover); }
+.d-open:active { background: var(--press); }
+.d-cover { width: 32px; height: 32px; border-radius: 4px; overflow: hidden; flex: none; background: rgba(127, 127, 127, .3); }
+.d-cover img { width: 100%; height: 100%; object-fit: cover; display: block; animation: d-in 420ms cubic-bezier(.16, 1, .3, 1) both; -webkit-user-drag: none; }
+@keyframes d-in { from { opacity: 0; transform: scale(.9); } }
+.d-text { min-width: 110px; max-width: 168px; display: flex; flex-direction: column; gap: 0; padding-bottom: 6px; }
+.d-title, .d-artist { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-title { font-weight: 600; font-size: 12px; }
+.d-artist { font-size: 11px; color: var(--ink-2); }
+.d-line { position: absolute; left: 46px; width: 110px; bottom: 3px; height: 2px; border-radius: 1px; background: var(--track); overflow: hidden; }
+.d-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--red); }
+.d-controls { display: flex; align-items: center; gap: 2px; flex: none; }
+.d-ctl { width: 34px; height: 40px; border-radius: 6px; display: grid; place-items: center; color: var(--ink); transition: background-color 100ms; }
+.d-ctl:hover { background: var(--hover); }
+.d-ctl:active { background: var(--press); }
+.d-play .i-pause { display: none; }
+.is-playing .d-play .i-pause { display: block; }
+.is-playing .d-play .i-play { display: none; }

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hans" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>ZEUS MUSiC 迷你播放器</title>
+<script>
+  (() => {
+    let pref = 'system';
+    try { pref = JSON.parse(localStorage.getItem('zeus:theme')) || 'system'; } catch (e) { /* default */ }
+    const dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.layout = location.hash === '#square' ? 'square' : 'bar';
+    document.documentElement.dataset.platform = /Mac/.test(navigator.platform) ? 'macos' : 'windows';
+  })();
+</script>
+<link rel="stylesheet" href="mini.css">
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="6.5" y="5" width="3.8" height="14" rx="1.1"/><rect fill="currentColor" stroke="none" x="13.7" y="5" width="3.8" height="14" rx="1.1"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.5 6.4v11.2a.9.9 0 0 0 1.4.75l8.3-5.6a.9.9 0 0 0 0-1.5L6.9 5.65a.9.9 0 0 0-1.4.75z"/><rect fill="currentColor" stroke="none" x="16.6" y="5.3" width="2.3" height="13.4" rx="1.15"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M18.5 6.4v11.2a.9.9 0 0 1-1.4.75l-8.3-5.6a.9.9 0 0 1 0-1.5l8.3-5.6a.9.9 0 0 1 1.4.75z"/><rect fill="currentColor" stroke="none" x="5.1" y="5.3" width="2.3" height="13.4" rx="1.15"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9.5 4h5l-.8 5.2 3.3 3.3v1.5H7v-1.5l3.3-3.3z"/><path d="M12 14v6"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5 13.5 10.5M4.5 19.5l6-6"/></symbol>
+    <symbol id="i-layout-square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/></symbol>
+    <symbol id="i-layout-bar" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="2.5"/></symbol>
+    <symbol id="i-win-min" viewBox="0 0 10 10"><path d="M0 5.5h10"/></symbol>
+    <symbol id="i-win-close" viewBox="0 0 10 10"><path d="m.6.6 8.8 8.8m0-8.8L.6 9.4"/></symbol>
+  </defs>
+</svg>
+
+<div class="mini" id="mini" data-tauri-drag-region>
+  <div class="m-art" data-tauri-drag-region><div class="m-cover" id="mCover" data-tauri-drag-region></div></div>
+  <div class="m-body" data-tauri-drag-region>
+    <div class="m-text" data-tauri-drag-region>
+      <div class="m-title ell" id="mTitle" data-tauri-drag-region>尚未播放</div>
+      <div class="m-artist ell" id="mArtist" data-tauri-drag-region>在完整播放器中选择专辑或歌单即可开始播放。</div>
+    </div>
+    <div class="m-controls" data-tauri-drag-region>
+      <button class="m-ctl" data-act="prev" title="上一首" aria-label="上一首"><svg class="i"><use href="#i-prev"/></svg></button>
+      <button class="m-ctl m-play" id="mPlay" data-act="toggle" title="播放" aria-label="播放"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
+      <button class="m-ctl" data-act="next" title="下一首" aria-label="下一首"><svg class="i"><use href="#i-next"/></svg></button>
+    </div>
+    <div class="m-seek" data-tauri-drag-region>
+      <span class="m-time" id="mCur">0:00</span>
+      <div class="m-progress" id="mProgress" role="slider" tabindex="0" aria-label="播放进度"><div class="m-track"><div class="m-fill" id="mFill"></div></div></div>
+      <span class="m-time m-dur" id="mDur">0:00</span>
+    </div>
+  </div>
+  <div class="m-tools">
+    <button class="m-tool" id="mPin" data-act="pin" title="显示在其他窗口前面" aria-label="显示在其他窗口前面" aria-pressed="false"><svg class="i"><use href="#i-pin"/></svg></button>
+    <button class="m-tool" id="mLayout" data-act="layout" title="切换为方形" aria-label="切换为方形"><svg class="i"><use href="#i-layout-square"/></svg></button>
+    <button class="m-tool" data-act="expand" title="返回完整播放器" aria-label="返回完整播放器"><svg class="i"><use href="#i-expand"/></svg></button>
+    <button class="m-tool m-win" data-act="minimize" title="最小化到任务栏" aria-label="最小化到任务栏" data-mac-label="最小化到程序坞"><svg class="wi"><use href="#i-win-min"/></svg></button>
+    <button class="m-tool m-win m-close" data-act="close" title="关闭迷你播放器" aria-label="关闭迷你播放器"><svg class="wi"><use href="#i-win-close"/></svg></button>
+  </div>
+  <div class="m-line" id="mLine" aria-hidden="true"></div>
+</div>
+
+<script src="js/i18n-en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/library.js"></script>
+<script src="js/mini.js"></script>
+</body>
+</html>

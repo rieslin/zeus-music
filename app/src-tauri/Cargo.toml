@@ -1,0 +1,70 @@
+[package]
+name = "zeus-music"
+version = "0.9.0"
+description = "ZEUS MUSiC · Self-hosted music player"
+authors = ["Zeus Insights"]
+license = "GPL-3.0-only"
+edition = "2021"
+
+[lib]
+name = "zeus_music_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7", features = [] }
+
+[dependencies]
+tauri = { version = "2.12", features = ["tray-icon", "image-png"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rodio = "0.23"
+reqwest = { version = "0.13", features = ["blocking", "json", "query"] }
+md5 = "0.8"
+rand = "0.9"
+keyring = "4"
+
+# Desktop only: one running copy
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "2.5"
+
+# System media controls (SMTC on Windows, Now Playing on macOS); iOS has its own in ios.rs
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+souvlaki = "0.8"
+
+# iOS: audio session for music playback; now playing and remote commands; keychain through the protected data store
+[target.'cfg(target_os = "ios")'.dependencies]
+block2 = "0.6"
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFCGTypes", "objc2"] }
+keyring-core = "1"
+apple-native-keyring-store = { version = "1", features = ["protected"] }
+objc2 = "0.6"
+objc2-avf-audio = { version = "0.3", default-features = false, features = ["std", "AVAudioSession", "AVAudioSessionRoute", "AVAudioSessionTypes"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSError", "NSString", "NSValue"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_System_Com",
+  "Win32_System_Registry",
+  "Win32_UI_Accessibility",
+  "Win32_UI_HiDpi",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+# macOS: Dock menu, rounded mini player window, hidden-check snapshots
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+block2 = "0.6"
+muda = { version = "0.20", default-features = false }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSData", "NSDictionary", "NSError", "NSString", "NSGeometry"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSBitmapImageRep", "NSColor", "NSGraphics", "NSImage", "NSImageRep", "NSMenu", "NSResponder", "NSView", "NSWindow", "objc2-core-foundation", "objc2-quartz-core"] }
+objc2-quartz-core = { version = "0.3", default-features = false, features = ["std", "CALayer", "objc2-core-foundation"] }
+objc2-web-kit = { version = "0.3", default-features = false, features = ["std", "WKWebView", "WKSnapshotConfiguration", "block2", "objc2-app-kit"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
