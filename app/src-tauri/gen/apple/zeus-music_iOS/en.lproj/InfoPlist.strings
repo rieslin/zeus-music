@@ -1,0 +1,2 @@
+/* Shown when iOS asks to allow access to the local network */
+"NSLocalNetworkUsageDescription" = "ZEUS MUSiC uses the local network to connect to your music server.";

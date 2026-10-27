@@ -1,0 +1,2 @@
+/* 系统询问是否允许访问本地网络时显示 */
+"NSLocalNetworkUsageDescription" = "ZEUS MUSiC 需要通过本地网络连接音乐服务器。";
