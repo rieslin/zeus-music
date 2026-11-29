@@ -138,7 +138,7 @@ struct Saved {
 
 pub fn spawn(app: AppHandle, session: Option<Session>, data_dir: PathBuf, mute: bool) -> PlayerHandle {
     let (tx, rx) = mpsc::channel();
-    let shared = Arc::new(Mutex::new(Snapshot { volume: 0.7, ..Default::default() }));
+    let shared = Arc::new(Mutex::new(Snapshot { volume: crate::appconfig::get().playback.default_volume, ..Default::default() }));
     let handle = PlayerHandle { tx: tx.clone(), shared: shared.clone() };
     thread::Builder::new()
         .name("audio".into())
@@ -183,7 +183,7 @@ struct Engine {
 impl Engine {
     fn new(app: AppHandle, rx: Receiver<Cmd>, tx: Sender<Cmd>, shared: Arc<Mutex<Snapshot>>, session: Option<Session>, data_dir: PathBuf, mute: bool) -> Engine {
         let save_path = data_dir.join("player.json");
-        let saved: Saved = fs::read_to_string(&save_path).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Saved { volume: 0.7, ..Default::default() });
+        let saved: Saved = fs::read_to_string(&save_path).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Saved { volume: crate::appconfig::get().playback.default_volume, ..Default::default() });
         let index = saved.index.filter(|i| *i < saved.queue.len());
         Engine {
             app, rx, tx, shared, session,
@@ -395,7 +395,7 @@ impl Engine {
             if sink.is_none() {
                 // The chosen device is unavailable: fall back to the system default
                 self.output = None;
-                self.notice(tr("所选输出设备当前不可用，已改用系统默认输出设备。", "The selected output device is unavailable. Playback has switched to the system default output."));
+                self.notice(tr("error.the-selected-output-device-is-unavailable"));
             }
         }
         let sink = match sink {
@@ -412,7 +412,7 @@ impl Engine {
                 true
             }
             Err(_) => {
-                self.error(tr("无法打开音频输出设备，请检查系统的声音设置。", "Unable to open the audio output device. Check the system sound settings."));
+                self.error(tr("error.unable-to-open-the-audio-output"));
                 false
             }
         }
@@ -435,7 +435,7 @@ impl Engine {
             return;
         }
         self.output = None;
-        self.notice(tr("输出设备已断开，播放已暂停。", "The output device was disconnected. Playback is paused."));
+        self.notice(tr("error.the-output-device-was-disconnected-playback"));
         self.reopen_output(false);
         self.save();
     }
@@ -493,12 +493,21 @@ impl Engine {
         self.publish();
         self.update_media_metadata(&track);
 
-        let Some(session) = self.session.clone() else {
+        let Some(mut session) = self.session.clone() else {
             self.buffering = false;
-            self.error(tr("尚未连接到音乐服务器。", "Not connected to a music server."));
+            self.error(tr("error.not-connected-to-a-music-server"));
             return;
         };
-        let result = HttpStream::open(&session.stream_url(&track.id)).and_then(|stream| {
+        let mut opened = HttpStream::open(&session.stream_url(&track.id));
+        // The server did not answer at this address: another address of it may (a different network)
+        if opened.as_ref().is_err_and(|f| !f.answered) {
+            if let Some(next) = crate::reconnect(&self.app, Some(&session.server)).filter(|s| s.server != session.server) {
+                session = next.clone();
+                self.session = Some(next);
+                opened = HttpStream::open(&session.stream_url(&track.id));
+            }
+        }
+        let result = opened.map_err(|f| f.message).and_then(|stream| {
             let len = stream.len();
             let mut b = rodio::Decoder::builder().with_data(stream).with_seekable(true).with_gapless(true);
             if len > 0 {
@@ -507,7 +516,7 @@ impl Engine {
             if let Some(ext) = &track.suffix {
                 b = b.with_hint(ext);
             }
-            b.build().map_err(|_| tr("无法解码该曲目，文件格式可能不受支持或文件已损坏。", "Unable to decode this track. The file format may be unsupported, or the file may be damaged.").to_string())
+            b.build().map_err(|_| tr("error.unable-to-decode-this-track-the").to_string())
         });
         self.buffering = false;
         match result {
@@ -580,7 +589,7 @@ impl Engine {
 
     fn prev(&mut self) {
         let Some(i) = self.index else { return };
-        if self.position() > 3.0 || i == 0 {
+        if self.position() > crate::appconfig::get().playback.restart_after_seconds || i == 0 {
             self.seek(0.0);
         } else {
             self.load(i - 1, true, 0.0);
@@ -619,7 +628,8 @@ impl Engine {
         if self.playing && !self.scrobbled && !self.mute {
             if let Some(t) = self.current() {
                 let pos = p.get_pos().as_secs_f64();
-                if pos >= (t.duration * 0.5).min(240.0) && t.duration > 30.0 {
+                let rule = &crate::appconfig::get().playback.scrobble;
+                if pos >= (t.duration * rule.played_share).min(rule.played_max_seconds) && t.duration > rule.min_track_seconds {
                     if let Some(s) = &self.session {
                         s.scrobble(&t.id, true);
                     }
@@ -627,7 +637,7 @@ impl Engine {
                 }
             }
         }
-        if self.playing && self.last_save.elapsed() > Duration::from_secs(10) {
+        if self.playing && self.last_save.elapsed() > crate::appconfig::seconds(crate::appconfig::get().playback.save_interval_seconds) {
             self.save();
         }
     }
@@ -870,7 +880,7 @@ fn cached_cover(dir: &std::path::Path, id: &str, url: &str) -> Option<PathBuf> {
     if path.exists() {
         return Some(path);
     }
-    let bytes = crate::api::http().get(url).timeout(Duration::from_secs(20)).send().ok()?.error_for_status().ok()?.bytes().ok()?;
+    let bytes = crate::api::http().get(url).timeout(crate::api::request_timeout()).send().ok()?.error_for_status().ok()?.bytes().ok()?;
     fs::create_dir_all(dir).ok()?;
     fs::write(&path, &bytes).ok()?;
     Some(path)

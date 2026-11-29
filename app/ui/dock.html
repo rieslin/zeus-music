@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZEUS MUSiC 任务栏播放条</title>
+<title>product.zeus-music-taskbar-player</title>
 <link rel="stylesheet" href="dock.css">
 </head>
 <body>
@@ -16,18 +16,18 @@
   </defs>
 </svg>
 <div class="dock" id="dock">
-  <button class="d-open" data-act="open" title="打开 ZEUS MUSiC" aria-label="打开 ZEUS MUSiC">
+  <button class="d-open" data-act="open" title="product.open-zeus-music" aria-label="product.open-zeus-music">
     <span class="d-cover" id="dCover"></span>
     <span class="d-text"><span class="d-title" id="dTitle"></span><span class="d-artist" id="dArtist"></span></span>
     <span class="d-line" aria-hidden="true"><span class="d-fill" id="dFill"></span></span>
   </button>
   <div class="d-controls">
-    <button class="d-ctl" data-act="prev" title="上一首" aria-label="上一首"><svg class="i"><use href="#i-prev"/></svg></button>
-    <button class="d-ctl d-play" id="dPlay" data-act="toggle" title="播放" aria-label="播放"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
-    <button class="d-ctl" data-act="next" title="下一首" aria-label="下一首"><svg class="i"><use href="#i-next"/></svg></button>
+    <button class="d-ctl" data-act="prev" title="playback.previous" aria-label="playback.previous"><svg class="i"><use href="#i-prev"/></svg></button>
+    <button class="d-ctl d-play" id="dPlay" data-act="toggle" title="playback.play" aria-label="playback.play"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
+    <button class="d-ctl" data-act="next" title="playback.next" aria-label="playback.next"><svg class="i"><use href="#i-next"/></svg></button>
   </div>
 </div>
-<script src="js/i18n-en.js"></script>
+<script src="js/config.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/bridge.js"></script>
 <script src="js/dock.js"></script>

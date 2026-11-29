@@ -1,13 +1,13 @@
 {
   "name": "zeus-music",
   "private": true,
-  "version": "0.9.1",
+  "version": "0.9.4",
   "description": "ZEUS MUSiC · Self-hosted music player",
   "license": "GPL-3.0-only",
   "scripts": {
     "tauri": "tauri"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "2.12.4"
+    "@tauri-apps/cli": "2.13.0"
   }
 }

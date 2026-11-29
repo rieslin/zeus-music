@@ -136,14 +136,14 @@ pub fn relabel() {
 
 fn buttons(hwnd: isize, playing: bool) -> [THUMBBUTTON; 3] {
     [
-        button(hwnd, ID_PREV, Glyph::Prev, tr("上一首", "Previous")),
+        button(hwnd, ID_PREV, Glyph::Prev, tr("playback.previous")),
         toggle_button(hwnd, playing),
-        button(hwnd, ID_NEXT, Glyph::Next, tr("下一首", "Next")),
+        button(hwnd, ID_NEXT, Glyph::Next, tr("playback.next")),
     ]
 }
 
 fn toggle_button(hwnd: isize, playing: bool) -> THUMBBUTTON {
-    if playing { button(hwnd, ID_TOGGLE, Glyph::Pause, tr("暂停", "Pause")) } else { button(hwnd, ID_TOGGLE, Glyph::Play, tr("播放", "Play")) }
+    if playing { button(hwnd, ID_TOGGLE, Glyph::Pause, tr("playback.pause")) } else { button(hwnd, ID_TOGGLE, Glyph::Play, tr("playback.play")) }
 }
 
 fn button(hwnd: isize, id: u32, glyph: Glyph, tip: &str) -> THUMBBUTTON {

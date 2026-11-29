@@ -1,6 +1,6 @@
 [package]
 name = "zeus-music"
-version = "0.9.1"
+version = "0.9.4"
 description = "ZEUS MUSiC · Self-hosted music player"
 authors = ["Zeus Insights"]
 license = "GPL-3.0-only"
@@ -11,16 +11,18 @@ name = "zeus_music_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2.7", features = [] }
+tauri-build = { version = "2.8", features = [] }
+serde_json = "1"
 
 [dependencies]
-tauri = { version = "2.12", features = ["tray-icon", "image-png"] }
+tauri = { version = "2.13", features = ["tray-icon", "image-png"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# preserve_order: the configuration keeps its order (the background colours are listed as configured)
+serde_json = { version = "1", features = ["preserve_order"] }
 rodio = "0.23"
 reqwest = { version = "0.13", features = ["blocking", "json", "query"] }
 md5 = "0.8"
-rand = "0.9"
+rand = "0.10"
 keyring = "4"
 
 # Desktop only: one running copy
@@ -29,7 +31,7 @@ tauri-plugin-single-instance = "2.5"
 
 # System media controls (SMTC on Windows, Now Playing on macOS); iOS has its own in ios.rs
 [target.'cfg(not(target_os = "ios"))'.dependencies]
-souvlaki = "0.8"
+souvlaki = "0.9"
 
 # iOS: audio session for music playback; now playing and remote commands; keychain through the protected data store
 [target.'cfg(target_os = "ios")'.dependencies]
@@ -57,7 +59,7 @@ windows = { version = "0.62", features = [
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
 block2 = "0.6"
-muda = { version = "0.20", default-features = false }
+muda = { version = "0.22", default-features = false }
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSData", "NSDictionary", "NSError", "NSString", "NSGeometry"] }
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSBitmapImageRep", "NSColor", "NSGraphics", "NSImage", "NSImageRep", "NSMenu", "NSResponder", "NSView", "NSWindow", "objc2-core-foundation", "objc2-quartz-core"] }
 objc2-quartz-core = { version = "0.3", default-features = false, features = ["std", "CALayer", "objc2-core-foundation"] }

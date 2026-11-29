@@ -8,9 +8,7 @@
   const root = document.documentElement;
   const S = { queue: [], idx: -1, playing: false, pos: 0, basePos: 0, posAt: 0, cover: '' };
   const cur = () => S.queue[S.idx] || null;
-  const KANA = /[぀-ヿㇰ-ㇿｦ-ﾟ]/;
-  const HANT = /[靜親節劉媽優們個這來時說國會對學發後點過開關為與從長門愛樂歡聽臺灣衛蘭彥勝夢憶戀風雲裡麼誰傳讓]/;
-  const langOf = s => (KANA.test(s) ? 'ja' : HANT.test(s) ? 'zh-Hant' : '');
+  const langOf = window.Zeus.text.langOf;
 
   function render() {
     const t = cur();
@@ -18,7 +16,7 @@
     $('#dArtist').textContent = t ? t.artist : '';
     $('#dTitle').lang = t ? langOf(t.title) : '';
     $('#dArtist').lang = t ? langOf(t.artist) : '';
-    $('.d-open').title = t ? `${t.title} · ${t.artist}\n${tr('打开 ZEUS MUSiC')}` : tr('打开 ZEUS MUSiC');
+    $('.d-open').title = t ? `${t.title} · ${t.artist}\n${tr('product.open-zeus-music')}` : tr('product.open-zeus-music');
     const art = t && t.coverArt ? t.coverArt : '';
     if (art !== S.cover) {
       S.cover = art;
@@ -39,7 +37,7 @@
     setPos(s.position);
     root.classList.toggle('is-playing', S.playing);
     const b = $('#dPlay');
-    b.title = S.playing ? tr('暂停') : tr('播放');
+    b.title = S.playing ? tr('playback.pause') : tr('playback.play');
     b.setAttribute('aria-label', b.title);
     if (cur() !== before || !before) render(); else tick();
   }
@@ -62,7 +60,7 @@
 
   I18N.onChange(() => {
     render();
-    $('#dPlay').title = S.playing ? tr('暂停') : tr('播放');
+    $('#dPlay').title = S.playing ? tr('playback.pause') : tr('playback.play');
     $('#dPlay').setAttribute('aria-label', $('#dPlay').title);
   });
   B.invoke('dock_theme').then(light => { root.dataset.taskbar = light ? 'light' : 'dark'; });

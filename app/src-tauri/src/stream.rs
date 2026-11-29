@@ -2,7 +2,7 @@
 //! reads from what has arrived so far. Reads block until the requested bytes are there.
 
 use crate::api;
-use crate::i18n::{english, tr};
+use crate::i18n::{tr, trf};
 use std::io::{self, Read, Seek, SeekFrom};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
@@ -27,15 +27,20 @@ pub struct HttpStream {
 }
 
 impl HttpStream {
-    pub fn open(url: &str) -> Result<HttpStream, String> {
-        let mut resp = api::http().get(url).send().map_err(|_| tr("无法连接到服务器，曲目未能加载。", "Unable to reach the server. The track could not be loaded.").to_string())?;
+    /// `Failure::answered` is false when the server could not be reached at all.
+    pub fn open(url: &str) -> Result<HttpStream, api::Failure> {
+        let refused = |message: String| api::Failure { answered: true, message };
+        let mut resp = api::http()
+            .get(url)
+            .send()
+            .map_err(|_| api::Failure { answered: false, message: tr("error.unable-to-reach-the-server-the").to_string() })?;
         if !resp.status().is_success() {
             let code = resp.status().as_u16();
-            return Err(if english() { format!("The server refused the playback request (HTTP {code}).") } else { format!("服务器拒绝了播放请求（HTTP {code}）。") });
+            return Err(refused(trf("error.the-server-refused-the-playback-request", &[("code", &code.to_string())])));
         }
         let ctype = resp.headers().get(reqwest::header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("");
         if ctype.starts_with("application/json") || ctype.starts_with("text/xml") {
-            return Err(tr("服务器无法提供该曲目的音频。", "The server cannot provide audio for this track.").into());
+            return Err(refused(tr("error.the-server-cannot-provide-audio-for").into()));
         }
         let len = resp.content_length().unwrap_or(0);
         let shared = Arc::new(Shared {

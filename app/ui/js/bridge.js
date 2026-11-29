@@ -9,15 +9,43 @@
 
   let session = null;
 
+  /* Another address of the server is in use: later requests and images that failed use it */
+  function adopt(next) {
+    const before = session;
+    session = next;
+    if (!before || !next || before.server === next.server) return;
+    const rebase = url => {
+      for (const s of next.servers) if (s !== next.server && url.startsWith(s + '/')) return next.server + url.slice(s.length);
+      return url;
+    };
+    for (const img of document.images) { const to = rebase(img.src); if (to !== img.src) img.src = to; }
+    document.dispatchEvent(new CustomEvent('zeus:session', { detail: next }));
+  }
+  T.event.listen('session:changed', e => adopt(e.payload));
+
+  /* A request failed at `failed`: the native side checks the addresses again (failures at the same moment share one check) */
+  let rechecking = null;
+  function recheck(failed) {
+    if (!rechecking) rechecking = invoke('recheck_server', { failed: failed || null }).then(s => { if (s) adopt(s); return session; }).finally(() => { rechecking = null; });
+    return rechecking;
+  }
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if (!session || !(img instanceof HTMLImageElement) || !img.src.startsWith(session.server + '/')) return;
+    const failed = session.server;
+    recheck(failed).then(s => { if (s && s.server !== failed && img.src.startsWith(failed + '/')) img.src = s.server + img.src.slice(failed.length); });
+  }, true);
+  /* Back to the app (another network may be in use now) */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && session) recheck(); });
+
   const bridge = {
     invoke,
-    /* Program version, from the application configuration */
-    version: '',
     listen: (event, fn) => T.event.listen(event, e => fn(e.payload)),
 
     /* Connection */
     async session() { session = await invoke('get_session'); return session; },
-    async login(server, user, password) { session = await invoke('login', { server, user, password }); return session; },
+    async login(servers, user, password) { session = await invoke('login', { servers, user, password }); return session; },
+    async setServers(servers) { const r = await invoke('set_servers', { servers }); adopt(r.session); return r; },
     async logout() { await invoke('logout'); session = null; },
     get current() { return session; },
 
@@ -37,10 +65,16 @@
     async api(method, params) {
       let res;
       try { res = await fetch(bridge.restUrl(method, params)); }
-      catch (e) { throw new Error(tr('无法连接到音乐服务器，请检查网络。')); }
-      if (!res.ok) throw new Error(tr('服务器返回错误（HTTP {code}）。', { code: res.status }));
+      catch (e) {
+        const failed = session && session.server;
+        const now = await recheck(failed).catch(() => null);
+        if (!now || now.server === failed) throw new Error(tr('connect.unable-to-connect-to-the-music'));
+        try { res = await fetch(bridge.restUrl(method, params)); }
+        catch (e2) { throw new Error(tr('connect.unable-to-connect-to-the-music')); }
+      }
+      if (!res.ok) throw new Error(tr('connect.the-server-returned-an-error-http', { code: res.status }));
       const body = (await res.json())['subsonic-response'];
-      if (!body || body.status !== 'ok') throw new Error((body && body.error && body.error.message) || tr('服务器返回未知错误。'));
+      if (!body || body.status !== 'ok') throw new Error((body && body.error && body.error.message) || tr('connect.the-server-returned-an-unknown-error'));
       return body;
     },
 
@@ -61,8 +95,6 @@
     setAlwaysOnTop: on => win().setAlwaysOnTop(!!on),
     onResized: fn => win().onResized(fn)
   };
-
-  T.app.getVersion().then(v => { bridge.version = v; }).catch(() => {});
 
   window.Zeus = window.Zeus || {};
   window.Zeus.bridge = bridge;

@@ -1,8 +1,7 @@
-//! Taskbar player strip (Windows). Windows 11 offers no API for putting controls into the taskbar,
-//! so, like other taskbar lyric and media widgets, this places a small transparent, always-on-top
-//! tool window over the empty left part of the taskbar. That part is free when the taskbar icons
-//! are centred (the Windows 11 default). The strip hides while a full-screen program is in front,
-//! while the taskbar is auto-hidden or left-aligned, and when nothing is queued.
+//! Taskbar player strip (Windows): Windows 11 has no API for taskbar controls, so a transparent,
+//! always-on-top tool window sits over the empty left part of the taskbar. It hides while a
+//! full-screen program is in front, while the taskbar is auto-hidden or left-aligned, and when
+//! nothing is queued.
 
 use serde_json::Value;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
@@ -53,9 +52,14 @@ pub fn taskbar_is_light() -> bool {
     reg_dword(w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"), w!("SystemUsesLightTheme")) == Some(1)
 }
 
+/// Left-aligned taskbar icons leave no room for the strip.
+pub fn icons_left_aligned() -> bool {
+    reg_dword(w!("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced"), w!("TaskbarAl")) == Some(0)
+}
+
 fn create(app: &AppHandle) -> Result<(), String> {
     let mut b = WebviewWindowBuilder::new(app, "dock", WebviewUrl::App("dock.html".into()))
-        .title(crate::i18n::tr("ZEUS MUSiC 任务栏播放条", "ZEUS MUSiC Taskbar Player"))
+        .title(crate::i18n::tr("product.zeus-music-taskbar-player"))
         .inner_size(WIDTH, 48.0)
         .decorations(false)
         .transparent(true)
@@ -66,7 +70,7 @@ fn create(app: &AppHandle) -> Result<(), String> {
         .skip_taskbar(true)
         .always_on_top(true)
         .focusable(false)
-        .initialization_script(crate::i18n::init_script())
+        .initialization_script(crate::init_script())
         .visible(false);
     if test_offscreen() {
         b = b.position(-32000.0, -32000.0);
@@ -186,7 +190,7 @@ fn placement() -> Option<(i32, i32, i32, i32)> {
         if r.right - r.left < height * 4 || r.top >= m.bottom - 2 || r.bottom < m.bottom - 2 {
             return None;
         }
-        if reg_dword(w!("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced"), w!("TaskbarAl")) == Some(0) {
+        if icons_left_aligned() {
             return None;
         }
         if fullscreen_in_front(m) {

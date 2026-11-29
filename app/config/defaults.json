@@ -1,0 +1,292 @@
+{
+  "interface": {
+    "defaults": {
+      "theme": "system",
+      "background": "grey",
+      "language": "system",
+      "lyricsOnline": true,
+      "miniOnTop": true,
+      "miniLayout": "bar",
+      "dock": true
+    },
+    "backgrounds": {
+      "grey": {
+        "name": "background.grey",
+        "dark": {
+          "bg": "#222222",
+          "panel": "#2b2b2b",
+          "raised": "#323232",
+          "raised2": "#383838",
+          "raised3": "#404040",
+          "line": "#3a3a3a",
+          "line2": "#474747",
+          "ink": "#f2f2f2",
+          "ink2": "#c6c6c6",
+          "ink3": "#aaaaaa",
+          "inkOff": "#6a6a6a"
+        },
+        "light": {
+          "bg": "#d8d8d8",
+          "panel": "#e5e5e5",
+          "raised": "#dedede",
+          "raised2": "#d6d6d6",
+          "raised3": "#d0d0d0",
+          "line": "#d3d3d3",
+          "line2": "#bcbcbc",
+          "ink": "#1c1c1c",
+          "ink2": "#414141",
+          "ink3": "#555555",
+          "inkOff": "#989898"
+        }
+      },
+      "graphite": {
+        "name": "background.graphite",
+        "dark": {
+          "bg": "#0b0b0b",
+          "panel": "#131313",
+          "raised": "#1e1e1e",
+          "raised2": "#232323",
+          "raised3": "#2c2c2c",
+          "line": "#262626",
+          "line2": "#343434",
+          "ink": "#f2f2f2",
+          "ink2": "#b5b5b5",
+          "ink3": "#8f8f8f",
+          "inkOff": "#5e5e5e"
+        },
+        "light": {
+          "bg": "#f3efe7",
+          "panel": "#ffffff",
+          "raised": "#f6f2eb",
+          "raised2": "#efe9df",
+          "raised3": "#e6dfd2",
+          "line": "#ebe5da",
+          "line2": "#d7cfc1",
+          "ink": "#1c1b19",
+          "ink2": "#4f4a43",
+          "ink3": "#6a6459",
+          "inkOff": "#b2a999"
+        }
+      },
+      "green": {
+        "name": "background.green",
+        "dark": {
+          "bg": "#0f2622",
+          "panel": "#14302b",
+          "raised": "#183832",
+          "raised2": "#1d3f38",
+          "raised3": "#264740",
+          "line": "#23413a",
+          "line2": "#2f4f47",
+          "ink": "#f2f2f2",
+          "ink2": "#bcc9bf",
+          "ink3": "#9db0a5",
+          "inkOff": "#567168"
+        },
+        "light": {
+          "bg": "#d5dbd0",
+          "panel": "#e3e7de",
+          "raised": "#dce1d7",
+          "raised2": "#d5dbd0",
+          "raised3": "#cfd6ca",
+          "line": "#d0d6cc",
+          "line2": "#b9c2b5",
+          "ink": "#14231f",
+          "ink2": "#3c4d46",
+          "ink3": "#52635b",
+          "inkOff": "#95a196"
+        }
+      },
+      "oxblood": {
+        "name": "background.oxblood",
+        "dark": {
+          "bg": "#281114",
+          "panel": "#34171b",
+          "raised": "#3e1d22",
+          "raised2": "#472328",
+          "raised3": "#502b30",
+          "line": "#49262c",
+          "line2": "#5a3339",
+          "ink": "#f2f2f2",
+          "ink2": "#d5c3bf",
+          "ink3": "#b9a29e",
+          "inkOff": "#7b5a5c"
+        },
+        "light": {
+          "bg": "#e3d5d0",
+          "panel": "#eee3df",
+          "raised": "#e8dbd6",
+          "raised2": "#e1d2ce",
+          "raised3": "#dccbc6",
+          "line": "#ddcfca",
+          "line2": "#c9b6b0",
+          "ink": "#2a1417",
+          "ink2": "#533a3d",
+          "ink3": "#6b5053",
+          "inkOff": "#a8928f"
+        }
+      },
+      "ink": {
+        "name": "background.ink",
+        "dark": {
+          "bg": "#101c30",
+          "panel": "#16243b",
+          "raised": "#1b2a44",
+          "raised2": "#20314d",
+          "raised3": "#2a3c5c",
+          "line": "#263755",
+          "line2": "#33466a",
+          "ink": "#f2f2f2",
+          "ink2": "#bfcadb",
+          "ink3": "#a1afc6",
+          "inkOff": "#5a6b8a"
+        },
+        "light": {
+          "bg": "#d3dae4",
+          "panel": "#e1e6ed",
+          "raised": "#d9dfe8",
+          "raised2": "#d2d9e3",
+          "raised3": "#cbd3df",
+          "line": "#cdd4df",
+          "line2": "#b5bfce",
+          "ink": "#121c2c",
+          "ink2": "#37445a",
+          "ink3": "#4c5a71",
+          "inkOff": "#909cad"
+        }
+      }
+    },
+    "recentSearches": 8,
+    "searchTrackLimit": 200,
+    "queueDisplayLimit": 400,
+    "gestures": {
+      "back": {
+        "startDistance": 10,
+        "horizontalRatio": 1.2,
+        "commitShare": 0.5,
+        "projectionSeconds": 0.3,
+        "springStiffness": 340,
+        "springDamping": 34
+      },
+      "pager": {
+        "startDistance": 10,
+        "horizontalRatio": 1.2,
+        "commitShare": 0.5,
+        "projectionSeconds": 0.3,
+        "edgeResistance": 0.55,
+        "springStiffness": 340,
+        "springDamping": 34
+      },
+      "pressDelayMs": 100
+    }
+  },
+  "library": {
+    "pageSize": 500,
+    "recentAlbums": 40,
+    "sortLocale": "zh-Hans-CN",
+    "variousArtists": [
+      "Various Artists"
+    ],
+    "discFolder": "^(cd|disc|disk|disco|dvd)[\\s._-]*\\d+$",
+    "categories": {
+      "minDepth": 3,
+      "minCount": 2,
+      "maxCount": 20,
+      "minShare": 0.8,
+      "names": {
+        "zh": {},
+        "en": {
+          "原声": "Soundtracks",
+          "古典": "Classical",
+          "流行": "Pop",
+          "摇滚": "Rock",
+          "爵士": "Jazz",
+          "民谣": "Folk",
+          "电子": "Electronic",
+          "说唱": "Hip-Hop",
+          "轻音乐": "Easy Listening",
+          "新世纪": "New Age",
+          "世界音乐": "World Music",
+          "乡村": "Country",
+          "蓝调": "Blues",
+          "金属": "Metal",
+          "儿童": "Children’s Music",
+          "有声书": "Audiobooks"
+        }
+      }
+    },
+    "classical": [
+      "classical",
+      "klassik",
+      "classique",
+      "cl[aá]sica",
+      "古典",
+      "クラシック"
+    ],
+    "soundtrack": [
+      "soundtrack",
+      "\\bost\\b",
+      "\\bscore\\b",
+      "game music",
+      "原声",
+      "配乐",
+      "サウンドトラック",
+      "サントラ"
+    ],
+    "instrumental": {
+      "trackTitle": [
+        "instrumental",
+        "off ?vocal",
+        "\\binst\\b",
+        "karaoke",
+        "カラオケ",
+        "伴奏",
+        "backing track"
+      ],
+      "albumTitle": [
+        "轻音乐"
+      ],
+      "scoreTitle": [
+        "soundtrack",
+        "sound track",
+        "o\\.s\\.t",
+        "\\bost\\b",
+        "original score",
+        "オリジナル ?スコア",
+        "サウンドトラック",
+        "sound collections",
+        "video game music",
+        "music from",
+        "arrangeworks"
+      ],
+      "scoreMinTracks": 15
+    }
+  },
+  "text": {
+    "traditionalChinese": "靜親節劉媽優們個這來時說國會對學發後點過開關為與從長門愛樂歡聽臺灣衛蘭彥勝夢憶戀風雲裡麼誰傳讓"
+  },
+  "lyrics": {
+    "lrclib": "https://lrclib.net/api",
+    "timeoutSeconds": 12,
+    "durationToleranceSeconds": 3,
+    "retryMissingAfterDays": 7
+  },
+  "network": {
+    "connectTimeoutSeconds": 8,
+    "requestTimeoutSeconds": 20,
+    "probeTimeoutSeconds": 5,
+    "preferredWaitSeconds": 1.5,
+    "preferredRecheckSeconds": 60,
+    "recheckCooldownSeconds": 3
+  },
+  "playback": {
+    "defaultVolume": 0.7,
+    "restartAfterSeconds": 3,
+    "saveIntervalSeconds": 10,
+    "scrobble": {
+      "minTrackSeconds": 30,
+      "playedShare": 0.5,
+      "playedMaxSeconds": 240
+    }
+  }
+}

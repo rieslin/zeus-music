@@ -75,16 +75,16 @@ pub fn on_menu(app: &AppHandle, id: &str) {
 
 /* ---------- Menu bar item ---------- */
 
-const PLAY: (&str, &str) = ("播放", "Play");
-const PAUSE: (&str, &str) = ("暂停", "Pause");
-const NEXT: (&str, &str) = ("下一首", "Next");
-const PREV: (&str, &str) = ("上一首", "Previous");
-const SHOW: (&str, &str) = ("显示 ZEUS MUSiC", "Show ZEUS MUSiC");
-const QUIT: (&str, &str) = ("退出 ZEUS MUSiC", "Quit ZEUS MUSiC");
-const IDLE: (&str, &str) = ("尚未播放", "Not Playing");
+const PLAY: &str = "playback.play";
+const PAUSE: &str = "playback.pause";
+const NEXT: &str = "playback.next";
+const PREV: &str = "playback.previous";
+const SHOW: &str = "menu.show-zeus-music";
+const QUIT: &str = "menu.quit-zeus-music";
+const IDLE: &str = "playback.not-playing";
 
-fn t((zh, en): (&'static str, &'static str)) -> &'static str {
-    tr(zh, en)
+fn t(key: &'static str) -> &'static str {
+    tr(key)
 }
 
 fn menubar(app: &AppHandle) -> tauri::Result<()> {
@@ -97,8 +97,7 @@ fn menubar(app: &AppHandle) -> tauri::Result<()> {
     let items: [&dyn tauri::menu::IsMenuItem<Wry>; 6] = [&toggle, &next, &prev, &sep, &show, &quit];
     let menu = Menu::with_items(app, &items)?;
     let icon = TrayIconBuilder::with_id("menubar")
-        .icon(Image::from_bytes(include_bytes!("../icons/menubar.png"))?)
-        .icon_as_template(true)
+        .icon_templated(Image::from_bytes(include_bytes!("../icons/menubar.png"))?)
         .tooltip("ZEUS MUSiC")
         .menu(&menu)
         .show_menu_on_left_click(false)
@@ -184,7 +183,7 @@ pub fn build_panel(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .visible_on_all_workspaces(true)
         .visible(false)
         .focused(false)
-        .initialization_script(crate::i18n::init_script())
+        .initialization_script(crate::init_script())
         .background_color(tauri::window::Color(24, 24, 24, 255));
     let w = test_builder(app, b).build()?;
     round(&w, 10.0, false);

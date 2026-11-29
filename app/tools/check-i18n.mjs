@@ -1,38 +1,68 @@
-// Interface text check: collects every Chinese source string the pages show and, with --check,
-// lists those missing from ui/js/i18n-en.js, unused entries, and placeholders that differ.
-// Usage: node app/tools/check-i18n.mjs --check
+// Interface text check. All interface text lives in app/i18n/zh.json and en.json; the code refers to
+// it by key. Lists, and exits with an error when there are any:
+//   keys the code uses that the tables lack, entries no code uses, keys found in only one table,
+//   {placeholders} that differ between the languages, spoken wording or addressing the reader in the
+//   Chinese text, and Chinese text written into the code instead of the tables.
+// Usage: node app/tools/check-i18n.mjs
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-const UI = fileURLToPath(new URL('../ui/', import.meta.url));
-const HAN = /[一-鿿]/;
-const keys = new Map();
-const add = (k, where) => { if (k && HAN.test(k)) { if (!keys.has(k)) keys.set(k, where); } };
-for (const f of ['app.js', 'mobile.js', 'mini.js', 'dock.js', 'bridge.js', 'library.js']) {
-  const s = fs.readFileSync(UI + 'js/' + f, 'utf8');
-  for (const m of s.matchAll(/\btr\('((?:[^'\\]|\\.)*)'/g)) add(m[1], f);
-  for (const m of s.matchAll(/label: '([^']*)'/g)) add(m[1], f + ' label');
-  for (const line of s.split('\n')) if (/const (SORTS|ROUTE_KIND|DEV_KIND|CATEGORY_NAMES) =/.test(line)) for (const m of line.matchAll(/'([^']*)'/g)) add(m[1], f + ' table');
-}
-add('全部', 'category');
-for (const f of ['index.html', 'mobile.html', 'mini.html', 'menubar.html', 'dock.html']) {
-  let s = fs.readFileSync(UI + f, 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<script>[\s\S]*?<\/script>/g, '');
-  for (const m of s.matchAll(/>([^<>]+)</g)) add(m[1].trim(), f);
-  for (const m of s.matchAll(/(?:title|aria-label|placeholder|alt|data-tip|data-mac-label)="([^"]*)"/g)) add(m[1], f + ' attr');
-  const t = s.match(/<title>([^<]*)<\/title>/); if (t) add(t[1], f + ' title');
-}
-if (process.argv.includes('--check')) {
-  globalThis.window = {};
-  eval(fs.readFileSync(UI + 'js/i18n-en.js', 'utf8'));
-  const EN = window.Zeus.EN;
-  const missing = [...keys].filter(([k]) => !Object.prototype.hasOwnProperty.call(EN, k));
-  const unused = Object.keys(EN).filter(k => !keys.has(k));
-  console.log('keys', keys.size, 'missing', missing.length, 'unused', unused.length);
-  for (const [k, w] of missing) console.log('MISSING', JSON.stringify(k), w);
-  for (const k of unused) console.log('UNUSED', JSON.stringify(k));
-  // placeholders must match
-  for (const [k] of keys) {
-    const e = EN[k]; if (typeof e !== 'string') continue;
-    const a = (k.match(/\{\w+\}/g) || []).sort().join(), b = (e.match(/\{\w+\}/g) || []).sort().join();
-    if (a !== b) console.log('PLACEHOLDERS', JSON.stringify(k), '→', JSON.stringify(e));
+
+const APP = fileURLToPath(new URL('../', import.meta.url));
+const read = p => fs.readFileSync(APP + p, 'utf8').replace(/^﻿/, '');
+const zh = JSON.parse(read('i18n/zh.json'));
+const en = JSON.parse(read('i18n/en.json'));
+const has = k => Object.prototype.hasOwnProperty.call(zh, k);
+const issues = [];
+const report = (kind, text) => issues.push(kind + ' ' + text);
+
+const files = dir => fs.readdirSync(APP + dir).filter(f => /\.(js|html|rs)$/.test(f)).map(f => dir + f);
+const sources = [...files('ui/'), ...files('ui/js/'), ...files('src-tauri/src/')];
+const ATTRS = ['aria-label', 'title', 'placeholder', 'alt', 'data-tip', 'data-mac-label'];
+const used = new Set();
+const KEY = /^[a-z]+\.[a-z0-9-]+$/;
+
+for (const f of sources) {
+  const text = read(f);
+  // comments removed, line breaks kept so line numbers stay right
+  const blank = m => m.replace(/[^\n]/g, '');
+  const code = f.endsWith('.html')
+    ? text.replace(/<!--[\s\S]*?-->/g, blank)
+    : text.replace(/#\[cfg\(test\)\][\s\S]*$/, '').replace(/\/\*[\s\S]*?\*\//g, blank).replace(/(^|[^:'"])\/\/.*$/gm, '$1');
+  // Keys the code asks for by name
+  const asked = [];
+  if (f.endsWith('.js')) for (const m of code.matchAll(/\btr\('([^']*)'|\blabel: '([^']*)'/g)) asked.push(m[1] || m[2]);
+  if (f.endsWith('.rs')) for (const m of code.matchAll(/\btrf?\("([^"]*)"/g)) asked.push(m[1]);
+  if (f.endsWith('.html')) {
+    for (const m of code.matchAll(/\bdata-t="([^"]*)"/g)) asked.push(m[1]);
+    for (const m of code.matchAll(new RegExp(`(?<![\\w-])(?:${ATTRS.join('|')})="([^"]*)"`, 'g'))) if (KEY.test(m[1])) asked.push(m[1]);
+    const t = code.match(/<title>([^<]*)<\/title>/);
+    if (t && KEY.test(t[1])) asked.push(t[1]);
   }
-} else for (const [k, w] of keys) console.log(JSON.stringify(k), '//', w);
+  for (const k of asked) { used.add(k); if (!has(k)) report('MISSING', `${k} (${f})`); }
+  // Any other literal naming a key (tables of keys, fallbacks) counts as a use
+  for (const m of code.matchAll(/['"]([a-z]+\.[a-z0-9-]+)['"]/g)) if (has(m[1])) used.add(m[1]);
+  // Chinese text belongs in the tables
+  code.split('\n').forEach((line, i) => { if (/[㐀-鿿]/.test(line)) report('TEXT IN CODE', `${f}:${i + 1}: ${line.trim().slice(0, 100)}`); });
+}
+used.add('format.list-separator');   // i18n.js joins lists with it
+// The configuration names text by key too (the background colours)
+for (const m of read('config/defaults.json').matchAll(/"([a-z]+\.[a-z0-9-]+)"/g)) if (has(m[1])) used.add(m[1]);
+
+for (const k of Object.keys(zh)) if (!used.has(k)) report('UNUSED', k);
+for (const k of Object.keys(zh)) if (!(k in en)) report('ONLY IN zh.json', k);
+for (const k of Object.keys(en)) if (!(k in zh)) report('ONLY IN en.json', k);
+
+// The same values are filled in both languages; {n:one|other} picks an English plural by the count n
+const names = s => [...new Set([...String(s).matchAll(/\{(\w+)(?::[^{}]*)?\}/g)].map(m => m[1]))].sort().join();
+for (const k of Object.keys(zh)) if (k in en && names(zh[k]) !== names(en[k])) report('PLACEHOLDERS', `${k}: ${zh[k]} / ${en[k]}`);
+
+// Formal written Chinese: no spoken wording, and the reader is not addressed (迷你 is "mini", not "you")
+const SPOKEN = /一下|放回|吧|呢|啦|哦|搞|弄|看看|去掉|连不上|悄悄|拍板/;
+for (const [k, v] of Object.entries(zh)) {
+  if (SPOKEN.test(v)) report('SPOKEN', `${k}: ${v}`);
+  if (/(?<!迷)你|您/.test(v)) report('ADDRESSES THE READER', `${k}: ${v}`);
+}
+
+console.log(`entries ${Object.keys(zh).length}, used ${used.size}, issues ${issues.length}`);
+for (const line of issues) console.log(line);
+process.exitCode = issues.length ? 1 : 0;

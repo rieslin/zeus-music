@@ -8,13 +8,16 @@
 <script>
   /* Apply the saved theme before first paint (same setting as the desktop app) */
   (() => {
-    let pref = 'system';
-    try { pref = JSON.parse(localStorage.getItem('zeus:theme')) || 'system'; } catch (e) { /* default */ }
+    const def = window.__ZEUS_CONFIG__.interface.defaults.theme;
+    let pref = def;
+    try { pref = JSON.parse(localStorage.getItem('zeus:theme')) || def; } catch (e) { /* default */ }
     const dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   })();
 </script>
+<script src="js/paint.js"></script>
 <link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="motion.css">
 </head>
 <body>
 
@@ -68,54 +71,61 @@
 
 <div class="screen" id="screen">
 
+  <!-- Page area and tab bar: they recede together behind Now Playing -->
+  <div class="under" id="under">
+
   <!-- Page area: one view at a time, chosen by the hash route -->
   <div class="page" id="page">
     <div class="page-chrome" id="pageChrome" aria-hidden="true"></div>
     <header class="navbar" id="navbar">
-      <button class="icon-btn nav-back" data-act="back" aria-label="返回"><svg class="i"><use href="#i-back"/></svg></button>
+      <button class="icon-btn nav-back" data-act="back" aria-label="nav.back-to-previous"><svg class="i"><use href="#i-back"/></svg></button>
       <div class="nav-title ell" id="navTitle"></div>
       <div class="nav-right" id="navRight"></div>
     </header>
     <div class="scroller" id="scroller">
       <div class="view" id="view"></div>
     </div>
+    <div class="edge" id="edge" aria-hidden="true"></div>
+  </div>
+
+  <!-- Tab bar -->
+  <nav class="tabbar" id="tabbar" aria-label="nav.main-navigation">
+    <button class="tab" data-tab="home" aria-label="nav.home">
+      <svg class="i i-off"><use href="#i-home"/></svg><svg class="i i-on"><use href="#i-home-fill"/></svg><span data-t="nav.home"></span>
+    </button>
+    <button class="tab" data-tab="search" aria-label="nav.search">
+      <svg class="i i-off"><use href="#i-search"/></svg><svg class="i i-on"><use href="#i-search-bold"/></svg><span data-t="nav.search"></span>
+    </button>
+    <button class="tab" data-tab="library" aria-label="nav.library">
+      <svg class="i i-off"><use href="#i-library"/></svg><svg class="i i-on"><use href="#i-library-fill"/></svg><span data-t="nav.library"></span>
+    </button>
+  </nav>
+
   </div>
 
   <!-- Mini player: sits directly above the tab bar -->
-  <div class="mini" id="mini" role="button" tabindex="0" aria-label="打开正在播放" data-act="open-now" hidden>
+  <div class="mini" id="mini" role="button" tabindex="0" aria-label="playback.open-now-playing" data-act="open-now" hidden>
     <div class="mini-art" id="miniArt"></div>
     <div class="mini-text">
       <div class="mini-title ell" id="miniTitle"></div>
       <div class="mini-artist ell" id="miniArtist"></div>
     </div>
-    <button class="icon-btn mini-dev" data-act="devices" aria-label="连接设备"><svg class="i"><use href="#i-devices"/></svg></button>
-    <button class="icon-btn mini-play" data-act="toggle-play" aria-label="播放"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
+    <button class="icon-btn mini-dev" data-act="devices" aria-label="device.connect-to-a-device"><svg class="i"><use href="#i-devices"/></svg></button>
+    <button class="icon-btn mini-play" data-act="toggle-play" aria-label="playback.play"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
     <div class="mini-progress" aria-hidden="true"><div class="mini-fill" id="miniFill"></div></div>
   </div>
 
-  <!-- Tab bar -->
-  <nav class="tabbar" id="tabbar" aria-label="主导航">
-    <button class="tab" data-tab="home" aria-label="首页">
-      <svg class="i i-off"><use href="#i-home"/></svg><svg class="i i-on"><use href="#i-home-fill"/></svg><span>首页</span>
-    </button>
-    <button class="tab" data-tab="search" aria-label="搜索">
-      <svg class="i i-off"><use href="#i-search"/></svg><svg class="i i-on"><use href="#i-search-bold"/></svg><span>搜索</span>
-    </button>
-    <button class="tab" data-tab="library" aria-label="音乐库">
-      <svg class="i i-off"><use href="#i-library"/></svg><svg class="i i-on"><use href="#i-library-fill"/></svg><span>音乐库</span>
-    </button>
-  </nav>
-
   <!-- Now playing: full-screen sheet -->
-  <section class="sheet now" id="npSheet" aria-label="正在播放" aria-hidden="true" inert>
+  <section class="sheet now" id="npSheet" aria-label="playback.now-playing" aria-hidden="true" inert>
     <div class="now-bg" id="nowBg" aria-hidden="true"></div>
+    <div id="nowFlow" aria-hidden="true"></div>
     <header class="sheet-top">
-      <button class="icon-btn" data-act="close-now" aria-label="收起正在播放"><svg class="i"><use href="#i-chevron-down"/></svg></button>
+      <button class="icon-btn" data-act="close-now" aria-label="lyrics.close-now-playing"><svg class="i"><use href="#i-chevron-down"/></svg></button>
       <div class="sheet-top-text">
-        <div class="sheet-top-label" id="nowCtxLabel">正在播放</div>
+        <div class="sheet-top-label" id="nowCtxLabel" data-t="playback.now-playing"></div>
         <div class="sheet-top-title ell" id="nowCtxTitle"></div>
       </div>
-      <button class="icon-btn" data-act="now-menu" aria-label="更多操作"><svg class="i"><use href="#i-more"/></svg></button>
+      <button class="icon-btn" data-act="now-menu" aria-label="playback.more"><svg class="i"><use href="#i-more"/></svg></button>
     </header>
     <div class="now-body">
       <div class="now-art" id="nowArt"></div>
@@ -124,7 +134,7 @@
           <div class="now-title" id="nowTitle"></div>
           <button class="now-artist ell" id="nowArtist" data-act="now-artist"></button>
         </div>
-        <button class="icon-btn" data-act="now-add" aria-label="添加到歌单"><svg class="i"><use href="#i-plus-circle"/></svg></button>
+        <button class="icon-btn" data-act="now-add" aria-label="playlist.add-to-playlist"><svg class="i"><use href="#i-plus-circle"/></svg></button>
       </div>
       <div class="seek" id="nowSeek">
         <div class="seek-bar" data-seek>
@@ -133,60 +143,39 @@
         <div class="seek-times"><span class="tnum" data-cur>0:00</span><span class="tnum" data-rem>0:00</span></div>
       </div>
       <div class="now-controls">
-        <button class="ctl toggle" data-act="shuffle" aria-label="随机播放" aria-pressed="false"><svg class="i"><use href="#i-shuffle"/></svg></button>
-        <button class="ctl ctl-skip" data-act="prev" aria-label="上一首"><svg class="i"><use href="#i-prev"/></svg></button>
-        <button class="ctl ctl-play" data-act="toggle-play" aria-label="播放"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
-        <button class="ctl ctl-skip" data-act="next" aria-label="下一首"><svg class="i"><use href="#i-next"/></svg></button>
-        <button class="ctl toggle" data-act="repeat" aria-label="循环播放" aria-pressed="false"><svg class="i i-rep"><use href="#i-repeat"/></svg><svg class="i i-rep1"><use href="#i-repeat-one"/></svg></button>
+        <button class="ctl toggle" data-act="shuffle" aria-label="playback.shuffle" aria-pressed="false"><svg class="i"><use href="#i-shuffle"/></svg></button>
+        <button class="ctl ctl-skip" data-act="prev" aria-label="playback.previous"><svg class="i"><use href="#i-prev"/></svg></button>
+        <button class="ctl ctl-play" data-act="toggle-play" aria-label="playback.play"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
+        <button class="ctl ctl-skip" data-act="next" aria-label="playback.next"><svg class="i"><use href="#i-next"/></svg></button>
+        <button class="ctl toggle" data-act="repeat" aria-label="playback.repeat" aria-pressed="false"><svg class="i i-rep"><use href="#i-repeat"/></svg><svg class="i i-rep1"><use href="#i-repeat-one"/></svg></button>
       </div>
       <div class="now-route" id="nowRoute" hidden></div>
       <div class="now-foot">
-        <button class="foot-btn" data-act="devices"><svg class="i"><use href="#i-devices"/></svg><span>设备</span></button>
-        <button class="foot-btn" id="btnLyrics" data-act="open-lyrics"><svg class="i"><use href="#i-lyrics"/></svg><span>歌词</span></button>
-        <button class="foot-btn" data-act="open-queue"><svg class="i"><use href="#i-queue"/></svg><span>队列</span></button>
+        <button class="foot-btn" data-act="devices"><svg class="i"><use href="#i-devices"/></svg><span data-t="device.devices"></span></button>
+        <button class="foot-btn" id="btnLyrics" data-act="open-lyrics" aria-pressed="false"><svg class="i"><use href="#i-lyrics"/></svg><span data-t="lyrics.lyrics"></span></button>
+        <button class="foot-btn" data-act="open-queue"><svg class="i"><use href="#i-queue"/></svg><span data-t="queue.queue-short"></span></button>
       </div>
     </div>
-  </section>
-
-  <!-- Lyrics: its own full-screen view above now playing -->
-  <section class="sheet lyrics" id="lySheet" aria-label="歌词" aria-hidden="true" inert>
-    <div class="now-bg" id="lyBg" aria-hidden="true"></div>
-    <header class="sheet-top">
-      <button class="icon-btn" data-act="close-lyrics" aria-label="收起歌词"><svg class="i"><use href="#i-chevron-down"/></svg></button>
-      <div class="sheet-top-text">
-        <div class="sheet-top-title ell" id="lyTitle"></div>
-        <div class="sheet-top-label ell" id="lyArtist"></div>
-      </div>
-      <span class="sheet-top-spacer"></span>
-    </header>
-    <div class="ly-scroll" id="lyScroll"><div class="ly-lines" id="lyLines"></div></div>
-    <div class="ly-foot">
-      <div class="seek" id="lySeek">
-        <div class="seek-bar" data-seek>
-          <div class="seek-track"><div class="seek-fill"></div></div><div class="seek-thumb"></div>
-        </div>
-        <div class="seek-times"><span class="tnum" data-cur>0:00</span><span class="tnum" data-rem>0:00</span></div>
-      </div>
-      <div class="ly-controls">
-        <button class="ctl ctl-skip" data-act="prev" aria-label="上一首"><svg class="i"><use href="#i-prev"/></svg></button>
-        <button class="ctl ctl-play" data-act="toggle-play" aria-label="播放"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
-        <button class="ctl ctl-skip" data-act="next" aria-label="下一首"><svg class="i"><use href="#i-next"/></svg></button>
-      </div>
+    <!-- Lyrics open in place: the cover moves to the corner and the lines take its room -->
+    <div class="now-head" id="nowHead">
+      <div class="now-thumb" id="nowThumb"></div>
+      <div class="now-head-text"><div class="now-head-title ell" id="lyTitle"></div><div class="now-head-artist ell" id="lyArtist"></div></div>
     </div>
+    <div class="ly-scroll" id="lyScroll" aria-label="lyrics.lyrics"><div class="ly-lines" id="lyLines"></div></div>
   </section>
 
   <!-- Queue: its own full-screen view above now playing -->
-  <section class="sheet queue" id="qSheet" aria-label="播放队列" aria-hidden="true" inert>
+  <section class="sheet queue" id="qSheet" aria-label="queue.queue" aria-hidden="true" inert>
     <header class="sheet-top">
-      <button class="icon-btn" data-act="close-queue" aria-label="收起播放队列"><svg class="i"><use href="#i-chevron-down"/></svg></button>
-      <div class="sheet-top-text"><div class="sheet-top-title">播放队列</div></div>
+      <button class="icon-btn" data-act="close-queue" aria-label="lyrics.close-queue"><svg class="i"><use href="#i-chevron-down"/></svg></button>
+      <div class="sheet-top-text"><div class="sheet-top-title" data-t="queue.queue"></div></div>
       <span class="sheet-top-spacer"></span>
     </header>
     <div class="q-scroll" id="qScroll"><div id="qList"></div></div>
     <div class="q-foot">
-      <button class="q-toggle toggle" data-act="shuffle" aria-pressed="false"><svg class="i"><use href="#i-shuffle"/></svg><span>随机播放</span></button>
-      <button class="ctl ctl-play" data-act="toggle-play" aria-label="播放"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
-      <button class="q-toggle toggle" data-act="repeat" aria-pressed="false"><svg class="i i-rep"><use href="#i-repeat"/></svg><svg class="i i-rep1"><use href="#i-repeat-one"/></svg><span data-repeat-label>循环播放</span></button>
+      <button class="q-toggle toggle" data-act="shuffle" aria-pressed="false"><svg class="i"><use href="#i-shuffle"/></svg><span data-t="playback.shuffle"></span></button>
+      <button class="ctl ctl-play" data-act="toggle-play" aria-label="playback.play"><svg class="i i-play"><use href="#i-play"/></svg><svg class="i i-pause"><use href="#i-pause"/></svg></button>
+      <button class="q-toggle toggle" data-act="repeat" aria-pressed="false"><svg class="i i-rep"><use href="#i-repeat"/></svg><svg class="i i-rep1"><use href="#i-repeat-one"/></svg><span data-repeat-label data-t="playback.repeat"></span></button>
     </div>
   </section>
 
@@ -202,30 +191,31 @@
 <div class="gate" id="gate" hidden>
   <div class="gate-card">
     <img class="gate-mark wordmark-dark" src="brand/lockup_on-dark.svg" alt="ZEUS MUSiC"><img class="gate-mark wordmark-light" src="brand/lockup_on-light.svg" alt="ZEUS MUSiC">
-    <p class="gate-desc">自托管音乐播放器</p>
-    <div id="gateLoading" class="gate-loading" hidden><span class="spinner" aria-hidden="true"></span><span id="gateLoadingText">正在载入音乐库</span></div>
+    <p class="gate-desc" data-t="product.self-hosted-music-player"></p>
+    <div id="gateLoading" class="gate-loading" hidden><span class="spinner" aria-hidden="true"></span><span id="gateLoadingText" data-t="connect.loading-library"></span></div>
     <form id="loginForm" class="gate-form" hidden autocomplete="off">
-      <h1 class="gate-title">连接音乐服务器</h1>
-      <p class="gate-text">输入 Navidrome 服务器的地址与账号。本机不保存密码，仅保存由密码生成的访问令牌。</p>
-      <label class="gate-field"><span class="field-label">服务器地址</span><input name="server" type="url" inputmode="url" placeholder="http://192.168.1.10:4533" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
-      <label class="gate-field"><span class="field-label">用户名</span><input name="user" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
-      <label class="gate-field"><span class="field-label">密码</span><input name="password" type="password"></label>
+      <h1 class="gate-title" data-t="connect.connect-to-a-music-server"></h1>
+      <label class="gate-field"><span class="field-label" data-t="settings.server-address"></span><input name="server" type="url" inputmode="url" placeholder="http://192.168.1.10:4533" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+      <label class="gate-field"><span class="field-label" data-t="settings.alternate-address-optional"></span><input name="server2" type="url" inputmode="url" placeholder="http://100.64.0.10:4533" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      <label class="gate-field"><span class="field-label" data-t="settings.username"></span><input name="user" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+      <label class="gate-field"><span class="field-label" data-t="settings.password"></span><input name="password" type="password"></label>
       <p class="form-error" id="loginError" role="alert" hidden></p>
-      <button class="btn-primary" type="submit" id="loginSubmit">连接</button>
+      <button class="btn-primary" type="submit" id="loginSubmit" data-t="connect.connect"></button>
     </form>
     <div id="gateError" class="gate-form" hidden>
-      <h1 class="gate-title">无法载入音乐库</h1>
+      <h1 class="gate-title" data-t="connect.unable-to-load-the-library"></h1>
       <p class="gate-text" id="gateErrorText"></p>
-      <button class="btn-primary" data-act="gate-retry">重试</button>
-      <button class="btn-secondary" data-act="gate-login">更换服务器</button>
+      <button class="btn-primary" data-act="gate-retry" data-t="lyrics.try-again"></button>
+      <button class="btn-secondary" data-act="gate-login" data-t="connect.change-server"></button>
     </div>
   </div>
 </div>
 
-<script src="js/i18n-en.js"></script>
+<script src="js/config.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/bridge.js"></script>
 <script src="js/library.js"></script>
+<script src="js/motion.js"></script>
 <script src="js/mobile.js"></script>
 </body>
 </html>

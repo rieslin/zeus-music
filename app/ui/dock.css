@@ -1,6 +1,4 @@
-/* ZEUS MUSiC · taskbar player strip. Sits on the taskbar's own background, so the window is
-   transparent and only the content is drawn; hover states follow the taskbar's button style.
-   Colours follow the taskbar theme (Windows "system" light or dark mode). */
+/* ZEUS MUSiC · taskbar player strip: a transparent window on the taskbar, coloured after the taskbar theme. */
 :root {
   --ink: #ffffff; --ink-2: rgba(255, 255, 255, .72);
   --hover: rgba(255, 255, 255, .08); --press: rgba(255, 255, 255, .05);

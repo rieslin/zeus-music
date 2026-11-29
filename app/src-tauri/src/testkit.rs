@@ -7,7 +7,11 @@
 //!
 //! steps: [{ "target": "main" | "mini" | "menubar" }, { "size": [w, h] }, { "wait": ms },
 //!         { "eval": "js", "label": "..." }, { "shot": "/absolute/path.png" },
-//!         { "buttons": true }  (frames of the window buttons, top-left origin, in points)]
+//!         { "buttons": true }  (frames of the window buttons, top-left origin, in points),
+//!         { "reveal": true }, { "capture": "/absolute/path.png" }]
+//!
+//! `reveal` and `capture` show the real window on the screen and take the focus, for screenshots with
+//! the title bar buttons; run the program directly for them, not through run-hidden-test.sh.
 
 use block2::RcBlock;
 use objc2::rc::Retained;
@@ -32,6 +36,8 @@ struct Step {
     label: Option<String>,
     shot: Option<String>,
     buttons: bool,
+    reveal: bool,
+    capture: Option<String>,
 }
 
 static REPORT: Mutex<Option<Sender<(u64, String)>>> = Mutex::new(None);
@@ -153,12 +159,58 @@ fn run(app: &AppHandle, path: &std::ffi::OsStr) -> Result<(), String> {
         if s.buttons {
             println!("buttons: {}", window_buttons(&w));
         }
+        if s.reveal {
+            reveal(&w)?;
+            println!("revealed");
+        }
+        if let Some(p) = &s.capture {
+            capture(&w, p)?;
+            println!("capture: {p}");
+        }
         if let Some(p) = &s.shot {
             snapshot(&w, p)?;
             println!("shot: {p}");
         }
     }
     Ok(())
+}
+
+/// Make the window opaque, centred on the main screen and key, with the program active, so the
+/// system draws the window and its title bar buttons as they look in use.
+fn reveal(w: &WebviewWindow) -> Result<(), String> {
+    let (tx, rx) = mpsc::channel();
+    let ns = w.ns_window().map(|p| p as usize).map_err(|e| e.to_string())?;
+    w.run_on_main_thread(move || unsafe {
+        let window = &*(ns as *const NSWindow);
+        window.setAlphaValue(1.0);
+        window.setIgnoresMouseEvents(false);
+        window.setHasShadow(true);
+        let _: () = msg_send![window, center];
+        if let Some(mtm) = MainThreadMarker::new() {
+            let app = objc2_app_kit::NSApplication::sharedApplication(mtm);
+            let _: () = msg_send![&*app, activateIgnoringOtherApps: true];
+        }
+        window.makeKeyAndOrderFront(None);
+        let _ = tx.send(());
+    })
+    .map_err(|e| e.to_string())?;
+    rx.recv_timeout(Duration::from_secs(5)).map_err(|_| "reveal timeout".to_string())
+}
+
+/// The window as the system shows it (title bar buttons included, no shadow), via screencapture.
+fn capture(w: &WebviewWindow, path: &str) -> Result<(), String> {
+    let (tx, rx) = mpsc::channel();
+    let ns = w.ns_window().map(|p| p as usize).map_err(|e| e.to_string())?;
+    w.run_on_main_thread(move || unsafe {
+        let _ = tx.send((&*(ns as *const NSWindow)).windowNumber());
+    })
+    .map_err(|e| e.to_string())?;
+    let id = rx.recv_timeout(Duration::from_secs(5)).map_err(|_| "window number timeout".to_string())?;
+    let status = std::process::Command::new("/usr/sbin/screencapture")
+        .args(["-x", "-o", &format!("-l{id}"), path])
+        .status()
+        .map_err(|e| e.to_string())?;
+    if status.success() { Ok(()) } else { Err(format!("screencapture failed: {status}")) }
 }
 
 /// Close, minimize and zoom button frames as "x,y wxh" with the origin at the window's top left.

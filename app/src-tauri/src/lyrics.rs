@@ -1,16 +1,14 @@
 //! Lyrics: first what the server has (tags or .lrc files via OpenSubsonic getLyricsBySongId),
-//! then the public LRCLIB database if online lookup is allowed. Results are cached on disk,
-//! including "nothing found", which is retried after a week.
+//! then the public LRCLIB database (or the LRCLIB-compatible service set in the configuration) if
+//! online lookup is allowed. Results are cached on disk, including "nothing found", which is
+//! retried after the configured number of days.
 
 use crate::api::{self, Session};
 use crate::i18n::tr;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::Path;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
-
-const LRCLIB: &str = "https://lrclib.net/api";
-const RETRY_AFTER: u64 = 7 * 24 * 3600;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -54,13 +52,14 @@ pub fn fetch(session: &Session, dir: &Path, q: &Query) -> Result<Option<Lyrics>,
     let safe: String = q.id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').collect();
     let file = dir.join(format!("{safe}.json"));
     if let Some(c) = fs::read_to_string(&file).ok().and_then(|t| serde_json::from_str::<Cached>(&t).ok()) {
-        let fresh = now().saturating_sub(c.fetched) < RETRY_AFTER;
+        let retry_after = (crate::appconfig::get().lyrics.retry_missing_after_days * 86_400.0).max(0.0) as u64;
+        let fresh = now().saturating_sub(c.fetched) < retry_after;
         if c.lyrics.is_some() || (fresh && (c.online || !q.online)) {
             return Ok(c.lyrics);
         }
     }
     let mut found = from_server(session, &q.id);
-    if found.is_none() && q.online {
+    if found.is_none() && q.online && !crate::appconfig::get().lyrics.lrclib.is_empty() {
         found = from_lrclib(q)?;
     }
     let _ = fs::create_dir_all(dir);
@@ -97,12 +96,15 @@ struct Record {
 }
 
 fn from_lrclib(q: &Query) -> Result<Option<Lyrics>, String> {
-    let offline = |_| tr("无法连接到在线歌词库。", "Unable to reach the online lyrics library.").to_string();
+    let cfg = &crate::appconfig::get().lyrics;
+    let service = cfg.lrclib.trim_end_matches('/');
+    let timeout = crate::appconfig::seconds(cfg.timeout_seconds);
+    let offline = |_| tr("error.unable-to-reach-the-online-lyrics").to_string();
     let dur = (q.duration.round() as i64).to_string();
     let resp = api::http()
-        .get(format!("{LRCLIB}/get"))
+        .get(format!("{service}/get"))
         .query(&[("artist_name", q.artist.as_str()), ("track_name", q.title.as_str()), ("album_name", q.album.as_str()), ("duration", dur.as_str())])
-        .timeout(Duration::from_secs(12))
+        .timeout(timeout)
         .send()
         .map_err(offline)?;
     // The exact lookup is sometimes busy (503); the search endpoint is the fallback for any miss.
@@ -110,22 +112,22 @@ fn from_lrclib(q: &Query) -> Result<Option<Lyrics>, String> {
         resp.json().ok()
     } else if resp.status().is_client_error() || resp.status().is_server_error() {
         let search = api::http()
-            .get(format!("{LRCLIB}/search"))
+            .get(format!("{service}/search"))
             .query(&[("track_name", q.title.as_str()), ("artist_name", q.artist.as_str())])
-            .timeout(Duration::from_secs(12))
+            .timeout(timeout)
             .send()
             .map_err(offline)?;
         // Busy is not "no lyrics": report it, so the result is not cached and the next request asks again.
         if !search.status().is_success() {
-            return Err(tr("在线歌词库暂时繁忙，请稍后重试。", "The online lyrics library is busy. Try again later.").into());
+            return Err(tr("error.the-online-lyrics-library-is-busy").into());
         }
         let list: Vec<Record> = search.json().unwrap_or_default();
-        let close = |r: &Record| (r.duration.unwrap_or(0.0) - q.duration).abs() <= 3.0;
+        let close = |r: &Record| (r.duration.unwrap_or(0.0) - q.duration).abs() <= cfg.duration_tolerance_seconds;
         let mut it = list.into_iter().filter(close).collect::<Vec<_>>();
         it.sort_by_key(|r| r.synced_lyrics.is_none());
         it.into_iter().next()
     } else {
-        return Err(tr("在线歌词库暂时无法使用，请稍后重试。", "The online lyrics library is unavailable. Try again later.").into());
+        return Err(tr("error.the-online-lyrics-library-is-unavailable").into());
     };
     let Some(r) = record else { return Ok(None) };
     if r.instrumental == Some(true) {

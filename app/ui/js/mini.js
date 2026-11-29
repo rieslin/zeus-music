@@ -9,12 +9,11 @@
   const cur = () => S.queue[S.idx] || null;
 
   const KEY = 'zeus:settings';
-  const readSettings = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const DEFAULTS = window.Zeus.config.interface.defaults;
+  const readSettings = () => { let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* defaults */ } return Object.assign({ miniOnTop: DEFAULTS.miniOnTop }, s); };
   const writeSettings = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* storage unavailable */ } };
 
-  const KANA = /[぀-ヿㇰ-ㇿｦ-ﾟ]/;
-  const HANT = /[靜親節劉媽優們個這來時說國會對學發後點過開關為與從長門愛樂歡聽臺灣衛蘭彥勝夢憶戀風雲裡麼誰傳讓]/;
-  const langOf = s => (KANA.test(s) ? 'ja' : HANT.test(s) ? 'zh-Hant' : '');
+  const langOf = window.Zeus.text.langOf;
   const pad2 = n => String(n).padStart(2, '0');
   const fmt = sec => { sec = Math.max(0, Math.floor(sec || 0)); return `${Math.floor(sec / 60)}:${pad2(sec % 60)}`; };
 
@@ -35,13 +34,13 @@
     let c = t && t.coverArt ? L.cachedColors(t.coverArt) : null;
     if (!c && t && t.coverArt) c = await L.computeColors(t.coverArt);
     if (cur() !== t) return;
-    root.style.setProperty('--mw', c ? washHex(c[1] || c[0], light) : (light ? '#ece8e0' : '#232323'));
+    root.style.setProperty('--mw', c ? washHex(c[1] || c[0], light) : window.ZeusPaint.palette(window.ZeusPaint.chosen(), light ? 'light' : 'dark').raised2);
   }
 
   function renderTrack() {
     const t = cur();
-    $('#mTitle').textContent = t ? t.title : tr('尚未播放');
-    $('#mArtist').textContent = t ? t.artist : tr('在完整播放器中选择专辑或歌单即可开始播放。');
+    $('#mTitle').textContent = t ? t.title : tr('playback.not-playing');
+    $('#mArtist').textContent = t ? t.artist : '';
     $('#mTitle').lang = t ? langOf(t.title) : '';
     $('#mArtist').lang = t ? langOf(t.artist) : '';
     $('#mTitle').title = t ? t.title : '';
@@ -50,7 +49,7 @@
       S.cover = art;
       $('#mCover').innerHTML = art ? `<img src="${B.coverUrl(art, 600)}" alt="" draggable="false">` : '';
     }
-    document.title = t ? `${t.title} · ${t.artist}` : tr('ZEUS MUSiC 迷你播放器');
+    document.title = t ? `${t.title} · ${t.artist}` : tr('product.zeus-music-mini-player');
     applyWash(t);
     tick();
   }
@@ -69,7 +68,7 @@
   function syncLayoutButton() {
     const square = root.dataset.layout === 'square';
     const b = $('#mLayout');
-    b.title = square ? tr('切换为横条') : tr('切换为方形');
+    b.title = square ? tr('mini.switch-to-bar') : tr('mini.switch-to-square');
     b.setAttribute('aria-label', b.title);
     b.querySelector('use').setAttribute('href', square ? '#i-layout-bar' : '#i-layout-square');
   }
@@ -90,7 +89,7 @@
     root.classList.toggle('is-playing', S.playing);
     $('#mini').classList.toggle('is-idle', !S.playing);
     const b = $('#mPlay');
-    b.title = S.playing ? tr('暂停') : tr('播放');
+    b.title = S.playing ? tr('playback.pause') : tr('playback.play');
     b.setAttribute('aria-label', b.title);
     if (cur() !== before || !before) renderTrack(); else tick();
   }
@@ -105,7 +104,7 @@
   function syncPin(on) {
     const p = $('#mPin');
     p.setAttribute('aria-pressed', String(on));
-    p.title = on ? tr('取消固定在最前') : tr('显示在其他窗口前面');
+    p.title = on ? tr('mini.stop-keeping-on-top') : tr('mini.keep-on-top');
     p.setAttribute('aria-label', p.title);
   }
 
@@ -119,7 +118,7 @@
     else if (act === 'minimize') B.minimize();
     else if (act === 'pin') {
       const s = readSettings();
-      s.miniOnTop = !(s.miniOnTop !== false);
+      s.miniOnTop = !s.miniOnTop;
       writeSettings(s);
       B.setAlwaysOnTop(s.miniOnTop);
       syncPin(s.miniOnTop);
@@ -140,13 +139,13 @@
   });
   document.addEventListener('contextmenu', e => e.preventDefault());
 
-  syncPin(readSettings().miniOnTop !== false);
+  syncPin(!!readSettings().miniOnTop);
   syncLayoutButton();
   I18N.onChange(() => {
-    syncPin(readSettings().miniOnTop !== false);
+    syncPin(!!readSettings().miniOnTop);
     syncLayoutButton();
     renderTrack();
-    $('#mPlay').title = S.playing ? tr('暂停') : tr('播放');
+    $('#mPlay').title = S.playing ? tr('playback.pause') : tr('playback.play');
     $('#mPlay').setAttribute('aria-label', $('#mPlay').title);
   });
   B.session().then(() => {

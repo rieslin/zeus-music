@@ -56,8 +56,8 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        CFBundleShortVersionString: 0.9.1
-        CFBundleVersion: "0.9.1"
+        CFBundleShortVersionString: 0.9.4
+        CFBundleVersion: "0.9.4"
     entitlements:
       path: zeus-music_iOS/zeus-music_iOS.entitlements
     scheme:

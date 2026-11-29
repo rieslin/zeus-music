@@ -1,0 +1,46 @@
+/* ZEUS MUSiC · motion shared by the desktop and phone pages (js/motion.js) */
+
+/* Flowing colour background: the canvas is drawn small and scaled up, grain keeps the gradients from banding */
+.flow-wash { position: absolute; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity 700ms ease-out; }
+.flow-wash.is-ready { opacity: 1; }
+.flow-wash canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fw-grain { position: absolute; inset: 0; opacity: .1; mix-blend-mode: overlay; background-size: 160px; }
+.fw-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .06) 0, rgba(0, 0, 0, .3) 100%); }
+.flow-wash.is-light .fw-grain { opacity: .05; }
+.flow-wash.is-light .fw-shade { background: linear-gradient(180deg, rgba(255, 255, 255, .2) 0, rgba(255, 255, 255, .04) 100%); }
+
+/* Lyrics flow: lines move by transform (the viewport no longer scrolls); --y, --d and --b come from the script */
+.ly-flow {
+  overflow: hidden !important; touch-action: none; overscroll-behavior: none;
+  --ly-on: #fff; --ly-off: rgba(255, 255, 255, .32); --ly-browse: rgba(255, 255, 255, .62);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 84%, transparent 100%);
+}
+.ly-flow .ly-line {
+  color: var(--ly-off); transform-origin: 0 50%; transform: translateY(var(--y, 0)) scale(.97); filter: blur(var(--b, 0));
+  transition: transform var(--sp-soft-ms, 700ms) var(--sp-soft, ease) var(--d, 0ms), filter 400ms ease-out var(--d, 0ms), color 380ms ease-out;
+}
+.ly-flow .ly-line.is-past { color: var(--ly-off); }
+.ly-flow .ly-line.is-now { color: var(--ly-on); transform: translateY(var(--y, 0)); }
+.ly-flow .ly-note { transform: translateY(var(--y, 0)); transition: transform var(--sp-soft-ms, 700ms) var(--sp-soft, ease) var(--d, 0ms); }
+.ly-flow.is-browse .ly-line { filter: none; color: var(--ly-browse); transition-duration: 0ms, 300ms, 300ms; transition-delay: 0ms; }
+.ly-flow.is-browse .ly-line.is-now { color: var(--ly-on); }
+.ly-flow.is-browse .ly-note { transition-duration: 0ms; }
+.ly-flow .w { display: inline-block; white-space: pre; }
+.ly-flow .ly-line.is-now .w {
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(90deg, var(--ly-on) 0, var(--ly-on) calc(var(--q, 0) * 130% - 30%), var(--ly-off) calc(var(--q, 0) * 130%), var(--ly-off) 100%);
+  transform: translateY(calc(var(--q, 0) * -2px));
+}
+.ly-flow .ly-gap i { opacity: .45; transition: opacity 300ms; }
+.ly-flow .ly-gap.is-now { animation: ly-breath 2.4s ease-in-out infinite; }
+.ly-flow .ly-gap.is-now i.is-lit { opacity: 1; }
+@keyframes ly-breath { 50% { scale: 1.14; } }
+
+/* Cover flight between two places on the screen */
+.flyer { position: absolute; z-index: 90; object-fit: cover; pointer-events: none; transform-origin: 0 0; will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ly-flow .ly-line, .ly-flow .ly-note { transition-duration: 1ms !important; }
+  .ly-flow .ly-gap.is-now { animation: none; }
+}

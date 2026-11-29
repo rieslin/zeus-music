@@ -1,4 +1,5 @@
 mod api;
+mod appconfig;
 mod config;
 #[cfg(windows)]
 mod dock;
@@ -19,7 +20,8 @@ use api::{Session, SessionInfo};
 use player::{Cmd, PlayerHandle, Snapshot};
 use std::path::PathBuf;
 use std::sync::Mutex;
-use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder};
+use std::time::Instant;
+use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 #[cfg(desktop)]
 use tauri::WebviewWindow;
 
@@ -28,6 +30,70 @@ pub(crate) struct AppState {
     pub(crate) player: PlayerHandle,
     config_dir: PathBuf,
     cache_dir: PathBuf,
+    /// One address check at a time; when the last one finished, and the address that set off the
+    /// last check after a failure
+    checked: Mutex<Checked>,
+}
+
+#[derive(Default)]
+struct Checked {
+    at: Option<Instant>,
+    failure: Option<(String, Instant)>,
+}
+
+/// Use another address of the same server: the player, the open windows and later requests follow.
+fn use_session(app: &AppHandle, session: Session) {
+    let state = app.state::<AppState>();
+    *state.session.lock().unwrap() = Some(session.clone());
+    state.player.send(Cmd::Session(Some(session.clone())));
+    let _ = app.emit("session:changed", session.info());
+}
+
+/// Check which address of the server answers and switch to it. `failed` names the address a request
+/// just failed at: when another caller has already moved away from it, or has checked it a moment
+/// ago, no new check runs (requests that fail together share one check). Returns the session in use.
+pub(crate) fn reconnect(app: &AppHandle, failed: Option<&str>) -> Option<Session> {
+    let state = app.state::<AppState>();
+    let mut checked = state.checked.lock().unwrap();
+    let cooldown = appconfig::seconds(appconfig::get().network.recheck_cooldown_seconds);
+    let current = state.session.lock().unwrap().clone()?;
+    let settled = failed.is_some_and(|f| {
+        f != current.server || checked.failure.as_ref().is_some_and(|(addr, t)| addr == f && t.elapsed() < cooldown)
+    });
+    if current.servers.len() < 2 || settled {
+        checked.at = checked.at.or(Some(Instant::now()));
+        return Some(current);
+    }
+    let chosen = current.choose();
+    checked.at = Some(Instant::now());
+    if let Some(f) = failed {
+        checked.failure = Some((f.to_string(), Instant::now()));
+    }
+    match chosen {
+        Ok(server) if server != current.server => {
+            let next = current.at(&server);
+            use_session(app, next.clone());
+            Some(next)
+        }
+        _ => Some(current),
+    }
+}
+
+/// While an address other than the preferred one is in use, try the preferred one again now and then.
+fn watch_preferred(app: AppHandle) {
+    std::thread::spawn(move || loop {
+        std::thread::sleep(appconfig::seconds(appconfig::get().network.preferred_recheck_seconds).max(std::time::Duration::from_secs(5)));
+        let state = app.state::<AppState>();
+        let away = state.session.lock().unwrap().as_ref().is_some_and(|s| s.server != s.primary());
+        if away {
+            reconnect(&app, None);
+        }
+    });
+}
+
+/// Script for every window, run before the page: interface language, configuration, product details.
+pub(crate) fn init_script() -> String {
+    i18n::init_script() + &appconfig::page_script()
 }
 
 pub(crate) fn test_offscreen() -> bool {
@@ -62,7 +128,7 @@ pub(crate) fn test_builder<'a, M: Manager<tauri::Wry>>(app: &AppHandle, mut b: W
     #[cfg(target_os = "macos")]
     {
         let _ = app;
-        b = b.data_store_identifier(TEST_STORE).initialization_script(testkit::INIT_SCRIPT);
+        b = b.profile_identifier(TEST_STORE).initialization_script(testkit::INIT_SCRIPT);
     }
     b
 }
@@ -76,37 +142,83 @@ pub(crate) fn test_show(w: &WebviewWindow) {
     let _ = w.show();
 }
 
+/// The stored connection. The first call checks which address answers (the window shows its connecting state meanwhile).
 #[tauri::command]
-fn get_session(state: State<AppState>) -> Option<SessionInfo> {
-    state.session.lock().unwrap().as_ref().map(Session::info)
+async fn get_session(app: AppHandle) -> Option<SessionInfo> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let first = state.checked.lock().unwrap().at.is_none();
+        let session = if first { reconnect(&app, None) } else { state.session.lock().unwrap().clone() };
+        session.map(|s| s.info())
+    })
+    .await
+    .ok()
+    .flatten()
+}
+
+/// After a request failed at `failed` (or the app came back to the foreground, without it):
+/// check the addresses again and return the session in use.
+#[tauri::command]
+async fn recheck_server(app: AppHandle, failed: Option<String>) -> Option<SessionInfo> {
+    tauri::async_runtime::spawn_blocking(move || reconnect(&app, failed.as_deref()).map(|s| s.info())).await.ok().flatten()
 }
 
 #[tauri::command]
-async fn login(state: State<'_, AppState>, server: String, user: String, password: String) -> Result<SessionInfo, String> {
-    if server.trim().is_empty() || user.trim().is_empty() {
-        return Err(i18n::tr("请填写服务器地址与用户名。", "Enter the server address and username.").into());
+async fn login(state: State<'_, AppState>, servers: Vec<String>, user: String, password: String) -> Result<SessionInfo, String> {
+    if api::normalize_servers(&servers).is_empty() || user.trim().is_empty() {
+        return Err(i18n::tr("error.enter-the-server-address-and-username").into());
     }
     let dir = state.config_dir.clone();
     let session = tauri::async_runtime::spawn_blocking(move || {
-        let s = Session::from_password(&server, &user, &password);
-        s.ping()?;
+        let s = Session::from_password(&servers, &user, &password);
+        let server = s.choose().map_err(|f| f.message)?;
         config::save(&dir, &s)?;
-        Ok::<Session, String>(s)
+        Ok::<Session, String>(s.at(&server))
     })
     .await
     .map_err(|e| e.to_string())??;
     let info = session.info();
     *state.session.lock().unwrap() = Some(session.clone());
+    state.checked.lock().unwrap().at = Some(Instant::now());
     state.player.send(Cmd::Session(Some(session)));
     Ok(info)
 }
 
+/// Change the addresses of the server in use, keeping the account. Saved when at least one address
+/// answers; `unreachable` lists the addresses that did not.
 #[tauri::command]
-fn logout(state: State<AppState>) {
+async fn set_servers(app: AppHandle, servers: Vec<String>) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let current = state.session.lock().unwrap().clone().ok_or(i18n::tr("error.not-connected-to-a-music-server"))?;
+        let servers = api::normalize_servers(&servers);
+        if servers.is_empty() {
+            return Err(i18n::tr("error.enter-the-server-address").to_string());
+        }
+        let mut next = Session { servers: servers.clone(), ..current.clone() };
+        let results = next.check_all();
+        let Some(k) = results.iter().position(Result::is_ok) else {
+            let f = results.iter().filter_map(|r| r.as_ref().err()).find(|f| f.answered).or_else(|| results[0].as_ref().err());
+            return Err(f.map(|f| f.message.clone()).unwrap_or_default());
+        };
+        next.server = servers[k].clone();
+        config::replace(&state.config_dir, &current, &next)?;
+        state.checked.lock().unwrap().at = Some(Instant::now());
+        use_session(&app, next.clone());
+        let unreachable: Vec<&String> = servers.iter().zip(&results).filter(|(_, r)| r.is_err()).map(|(s, _)| s).collect();
+        Ok(serde_json::json!({ "session": next.info(), "unreachable": unreachable }))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn logout(state: State<AppState>) -> Result<(), String> {
     let mut s = state.session.lock().unwrap();
-    config::clear(&state.config_dir, s.as_ref());
+    config::clear(&state.config_dir, s.as_ref())?;
     *s = None;
     state.player.send(Cmd::Session(None));
+    Ok(())
 }
 
 #[tauri::command]
@@ -121,7 +233,7 @@ fn player_snapshot(state: State<AppState>) -> Snapshot {
 
 #[tauri::command]
 async fn lyrics(state: State<'_, AppState>, query: lyrics::Query) -> Result<Option<lyrics::Lyrics>, String> {
-    let session = state.session.lock().unwrap().clone().ok_or(i18n::tr("尚未连接到音乐服务器。", "Not connected to a music server."))?;
+    let session = state.session.lock().unwrap().clone().ok_or(i18n::tr("error.not-connected-to-a-music-server"))?;
     let dir = state.cache_dir.join("lyrics");
     tauri::async_runtime::spawn_blocking(move || lyrics::fetch(&session, &dir, &query)).await.map_err(|e| e.to_string())?
 }
@@ -220,6 +332,18 @@ fn set_appearance(app: AppHandle, mode: String) {
     let _ = (app, mode);
 }
 
+/// Phone: a haptic tap ("light", "medium" or "rigid").
+#[cfg(mobile)]
+#[tauri::command]
+fn haptic(app: AppHandle, kind: String) {
+    #[cfg(target_os = "ios")]
+    if let Some(w) = app.get_webview_window("main") {
+        ios::haptic(&w, &kind);
+    }
+    #[cfg(not(target_os = "ios"))]
+    let _ = (app, kind);
+}
+
 /// Hidden checks report their results through these two commands (macOS; no effect elsewhere).
 #[tauri::command]
 fn test_report(id: u64, value: String) {
@@ -274,14 +398,14 @@ async fn open_mini(app: AppHandle, on_top: bool, layout: String) -> Result<(), S
         }
     } else {
         let b = WebviewWindowBuilder::new(&app, "mini", WebviewUrl::App(format!("mini.html#{layout}").into()))
-            .title(i18n::tr("ZEUS MUSiC 迷你播放器", "ZEUS MUSiC Mini Player"))
+            .title(i18n::tr("product.zeus-music-mini-player"))
             .inner_size(mw, mh)
             .decorations(false)
             .resizable(false)
             .maximizable(false)
             .always_on_top(on_top)
-            .initialization_script(i18n::init_script())
-            .background_color(tauri::window::Color(19, 19, 19, 255));
+            .initialization_script(init_script())
+            .background_color(appconfig::window_color("panel"));
         let w = test_builder(&app, b).build().map_err(|e| e.to_string())?;
         #[cfg(target_os = "macos")]
         macos::style_mini(&w);
@@ -323,6 +447,15 @@ async fn set_dock(app: AppHandle, state: State<'_, AppState>, enabled: bool) -> 
 fn dock_theme() -> bool {
     #[cfg(windows)]
     return dock::taskbar_is_light();
+    #[cfg(not(windows))]
+    false
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+fn taskbar_left_aligned() -> bool {
+    #[cfg(windows)]
+    return dock::icons_left_aligned();
     #[cfg(not(windows))]
     false
 }
@@ -393,10 +526,9 @@ fn main_window_desktop(app: &tauri::App, handle: &AppHandle) -> tauri::Result<We
     let mut b = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("ZEUS MUSiC")
         .inner_size(w, h)
-        .min_inner_size(1000.0, 640.0)
-        .initialization_script(i18n::init_script())
+        .initialization_script(init_script())
         .decorations(false)
-        .background_color(tauri::window::Color(11, 11, 11, 255));
+        .background_color(appconfig::window_color("bg"));
     // macOS: the system window buttons over the page's own title bar (48 px high, buttons centred)
     #[cfg(target_os = "macos")]
     {
@@ -407,7 +539,8 @@ fn main_window_desktop(app: &tauri::App, handle: &AppHandle) -> tauri::Result<We
             .traffic_light_position(tauri::LogicalPosition::new(20.0, 26.0));
     }
     // Automated checks must never appear on the screen: build hidden, move far off-screen, then show.
-    b = if test_offscreen() { test_builder(handle, b) } else { b.center() };
+    // They may also size the window like a phone to check the phone pages.
+    b = if test_offscreen() { test_builder(handle, b) } else { b.center().min_inner_size(1000.0, 640.0) };
     let win = b.build()?;
     if test_offscreen() {
         test_show(&win);
@@ -418,8 +551,8 @@ fn main_window_desktop(app: &tauri::App, handle: &AppHandle) -> tauri::Result<We
 #[cfg(desktop)]
 fn handlers() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
     tauri::generate_handler![
-        get_session, login, logout, player, player_snapshot, lyrics, set_language,
-        open_mini, close_mini, set_mini_layout, set_dock, dock_theme, show_main,
+        get_session, recheck_server, login, set_servers, logout, player, player_snapshot, lyrics, set_language,
+        open_mini, close_mini, set_mini_layout, set_dock, dock_theme, taskbar_left_aligned, show_main,
         audio_devices, open_system_settings, test_report, test_log
     ]
 }
@@ -428,8 +561,8 @@ fn handlers() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
 #[cfg(mobile)]
 fn handlers() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
     tauri::generate_handler![
-        get_session, login, logout, player, player_snapshot, lyrics, set_language, set_dock, dock_theme, test_report, test_log,
-        audio_route, show_route_picker, place_route_picker, set_appearance
+        get_session, recheck_server, login, set_servers, logout, player, player_snapshot, lyrics, set_language, set_dock, dock_theme, test_report, test_log,
+        audio_route, show_route_picker, place_route_picker, set_appearance, haptic
     ]
 }
 
@@ -451,9 +584,8 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle().clone();
             let config_dir = app.path().app_config_dir()?;
-            // On macOS the keychain asks for permission whenever a differently signed build reads an item,
-            // so test runs keep their connection apart from the regular one (see config.rs).
-            #[cfg(target_os = "macos")]
+            appconfig::init(&handle, &config_dir);
+            // Test runs keep their connection apart from the regular one (see config.rs).
             let config_dir = if test_offscreen() { config_dir.join("test-run") } else { config_dir };
             let cache_dir = app.path().app_cache_dir()?;
             let data_dir = app.path().app_data_dir()?;
@@ -463,11 +595,16 @@ pub fn run() {
             #[cfg(target_os = "ios")]
             ios::audio_session();
 
-            // Development helper: store a test account read from an env file, then quit.
+            // `--import-dev-credentials <env file>`: store the test account for test runs, then quit.
             let args: Vec<String> = std::env::args().collect();
             if let Some(pos) = args.iter().position(|a| a == "--import-dev-credentials") {
+                // Only a test run may take the test account: a regular run would replace the stored sign-in.
+                if !test_offscreen() {
+                    eprintln!("import failed: test runs only (ZEUS_TEST_OFFSCREEN is not set)");
+                    std::process::exit(1);
+                }
                 let path = args.get(pos + 1).map(PathBuf::from).unwrap_or_default();
-                let result = config::session_from_env_file(&path).and_then(|s| s.ping().and_then(|_| config::save(&config_dir, &s)));
+                let result = config::session_from_env_file(&path).and_then(|s| s.choose().map_err(|f| f.message).and_then(|_| config::save(&config_dir, &s)));
                 match result {
                     Ok(()) => println!("credentials stored"),
                     Err(e) => eprintln!("import failed: {e}"),
@@ -478,8 +615,10 @@ pub fn run() {
             let session = config::load(&config_dir);
             let mute = std::env::var_os("ZEUS_TEST_MUTE").is_some();
             let data_dir = if test_offscreen() { data_dir.join("test-run") } else { data_dir };
+            let cache_dir = if test_offscreen() { cache_dir.join("test-run") } else { cache_dir };
             let player = player::spawn(handle.clone(), session.clone(), data_dir, mute);
-            app.manage(AppState { session: Mutex::new(session), player: player.clone(), config_dir, cache_dir });
+            app.manage(AppState { session: Mutex::new(session), player: player.clone(), config_dir, cache_dir, checked: Mutex::new(Checked::default()) });
+            watch_preferred(handle.clone());
 
             #[cfg(desktop)]
             let win = main_window_desktop(app, &handle)?;
@@ -489,8 +628,8 @@ pub fn run() {
                 let route = args.iter().position(|a| a == "--route").and_then(|i| args.get(i + 1)).cloned();
                 let page = route.map(|r| format!("mobile.html#{r}")).unwrap_or_else(|| "mobile.html".into());
                 let w = WebviewWindowBuilder::new(app, "main", WebviewUrl::App(page.into()))
-                    .initialization_script(i18n::init_script())
-                    .background_color(tauri::window::Color(19, 19, 19, 255))
+                    .initialization_script(init_script())
+                    .background_color(appconfig::window_color("panel"))
                     .build()?;
                 #[cfg(target_os = "ios")]
                 ios::setup_webview(&w);

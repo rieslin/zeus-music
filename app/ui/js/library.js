@@ -1,12 +1,11 @@
-/* ZEUS MUSiC · library loader. Reads albums, songs, playlists and recent albums from the
-   server (Subsonic / OpenSubsonic) and builds the model the interface works with:
-   { albums, artists, playlists, recent }. Categories come from the library's folder layout,
-   which needs the server to report real file paths. */
+/* ZEUS MUSiC · library loader: albums, songs, playlists and recent albums from the server, as
+   { albums, artists, playlists, recent }. Categories need the server to report real file paths. */
 (() => {
   'use strict';
   const B = () => window.Zeus.bridge;
   const tr = (s, v) => window.Zeus.i18n.t(s, v);
-  const PAGE = 500;
+  const C = window.Zeus.config.library, words = window.Zeus.text.words;
+  const PAGE = C.pageSize;
 
   async function pages(method, params, pick) {
     const out = [];
@@ -20,7 +19,7 @@
   }
 
   /* The folders of an album, from one of its file paths; disc folders (CD1, Disc 2) are part of the album */
-  const DISC_DIR = /^(cd|disc|disk|disco|dvd)[\s._-]*\d+$/i;
+  const DISC_DIR = new RegExp(C.discFolder, 'i');
   function albumDir(path) {
     const parts = String(path || '').split(/[\\/]+/).filter(Boolean);
     parts.pop();
@@ -30,21 +29,24 @@
 
   /* Categories: in a library stored as <category>/<artist>/<album>, the first folder below the
      library root (the folder all albums share) names the category. Libraries laid out otherwise
-     have no categories: fewer than two, more than twenty, or most albums outside such a folder. */
+     have no categories: too few or too many category folders, or too many albums outside them. */
   function assignCategories(albums) {
+    const K = C.categories;
     const dirs = albums.map(a => a.dir).filter(d => d.length);
     if (!dirs.length) return;
     let root = dirs[0].length;
     for (const d of dirs) { let i = 0; while (i < root && i < d.length && d[i] === dirs[0][i]) i++; root = i; }
-    for (const a of albums) { const rel = a.dir.slice(root); a.category = rel.length >= 3 ? rel[0] : ''; }
+    for (const a of albums) { const rel = a.dir.slice(root); a.category = rel.length >= K.minDepth ? rel[0] : ''; }
     const named = albums.filter(a => a.category);
     const count = new Set(named.map(a => a.category)).size;
-    if (count < 2 || count > 20 || named.length < albums.length * .8) for (const a of albums) a.category = '';
+    if (count < K.minCount || count > K.maxCount || named.length < albums.length * K.minShare) for (const a of albums) a.category = '';
   }
 
-  /* Category folders named after a common genre show in the interface language; others as named */
-  const CATEGORY_NAMES = ['原声', '古典', '流行', '摇滚', '爵士', '民谣', '电子', '说唱', '轻音乐', '新世纪', '世界音乐', '乡村', '蓝调', '金属', '儿童', '有声书'];
-  const categoryLabel = c => (CATEGORY_NAMES.includes(c) ? tr(c) : c);
+  /* Category folders with a configured name in the interface language show that name; others as named */
+  const categoryLabel = c => {
+    const names = C.categories.names[window.Zeus.i18n.lang] || {};
+    return Object.prototype.hasOwnProperty.call(names, c) ? names[c] : c;
+  };
 
   /* Categories in display order: most albums first */
   function categories(albums) {
@@ -53,11 +55,30 @@
     return [...n.keys()].sort((x, y) => n.get(y) - n.get(x) || x.localeCompare(y));
   }
 
-  /* Genre and category words, in the languages the interface knows, for classical music and soundtracks */
-  const CLASSICAL = /classical|klassik|classique|cl[aá]sica|古典|クラシック/i;
-  const SOUNDTRACK = /soundtrack|\bost\b|\bscore\b|game music|原声|配乐|サウンドトラック|サントラ/i;
+  /* Genre and category words for classical music and soundtracks */
+  const CLASSICAL = words(C.classical);
+  const SOUNDTRACK = words(C.soundtrack);
   const kindOf = a => (CLASSICAL.test(a.genre) || CLASSICAL.test(a.category) ? 'classical'
     : SOUNDTRACK.test(a.genre) || SOUNDTRACK.test(a.category) ? 'soundtrack' : '');
+
+  /* Instrumental by rule (the pages let a lyrics lookup that has answered take precedence):
+     classical albums, instrumental versions, full scores and albums named as instrumental music */
+  const INST = C.instrumental;
+  const INST_TRACK = words(INST.trackTitle), INST_ALBUM = words(INST.albumTitle), SCORE = words(INST.scoreTitle);
+  const instrumentalTitle = title => INST_TRACK.test(title);
+  function instrumentalByRule(t) {
+    const a = t.album;
+    if (a.kind === 'classical' || INST_TRACK.test(t.title)) return true;
+    if (a.kind === 'soundtrack' && (SCORE.test(a.title) || a.tracks.length >= INST.scoreMinTracks)) return true;
+    return INST_ALBUM.test(a.title);
+  }
+
+  /* Compilation artist names ("Various Artists") */
+  const isVarious = name => C.variousArtists.includes(name);
+  const collator = new Intl.Collator(C.sortLocale);
+
+  /* Recently played albums: newest first, as many as the configuration keeps */
+  const pushRecent = (list, id) => [id, ...list.filter(x => x !== id)].slice(0, C.recentAlbums);
 
   function trackFrom(s) {
     return {
@@ -87,9 +108,9 @@
 
   async function load(onStep) {
     const step = t => { if (onStep) onStep(t); };
-    step(tr('正在读取专辑'));
+    step(tr('connect.reading-albums'));
     const rawAlbums = await pages('getAlbumList2', off => ({ type: 'alphabeticalByName', size: PAGE, offset: off }), b => b.albumList2 && b.albumList2.album);
-    step(tr('正在读取曲目'));
+    step(tr('connect.reading-tracks'));
     const songs = await pages('search3', off => ({ query: '', songCount: PAGE, songOffset: off, albumCount: 0, artistCount: 0 }), b => b.searchResult3 && b.searchResult3.song);
 
     const ALB = new Map();
@@ -134,9 +155,9 @@
       if (!ar) byArtist.set(a.artistId, ar = { id: a.artistId, name: a.albumArtist, albums: [] });
       ar.albums.push(a.id);
     }
-    const artists = [...byArtist.values()].sort((x, y) => x.name.localeCompare(y.name, 'zh-Hans-CN'));
+    const artists = [...byArtist.values()].sort((x, y) => collator.compare(x.name, y.name));
 
-    step(tr('正在读取歌单'));
+    step(tr('connect.reading-playlists'));
     const plBody = await B().api('getPlaylists');
     const plList = (plBody.playlists && plBody.playlists.playlist) || [];
     const playlists = await Promise.all(plList.map(async p => {
@@ -144,7 +165,7 @@
       return playlistFrom(p, body.playlist && body.playlist.entry, TRK);
     }));
 
-    const recentBody = await B().api('getAlbumList2', { type: 'recent', size: 40 });
+    const recentBody = await B().api('getAlbumList2', { type: 'recent', size: C.recentAlbums });
     const recent = ((recentBody.albumList2 && recentBody.albumList2.album) || []).map(a => a.id);
 
     return { albums, artists, playlists, recent, hasCategories: albums.some(a => a.category) };
@@ -153,6 +174,21 @@
   async function loadPlaylist(id, TRK) {
     const body = await B().api('getPlaylist', { id });
     return playlistFrom(body.playlist, body.playlist && body.playlist.entry, TRK);
+  }
+
+  /* Remove one entry of a playlist. The server removes by position, and the playlist there can differ
+     from `shown` (its tracks as listed here): changed from another device, or holding tracks that are
+     not in the loaded library. The playlist is read again and the entry located in it by track and
+     occurrence. Resolves to false when the track is no longer in the playlist. */
+  async function removeFromPlaylist(id, shown, index) {
+    const want = shown[index] && shown[index].id;
+    if (!want) return false;
+    const nth = shown.slice(0, index).filter(t => t.id === want).length;
+    const body = await B().api('getPlaylist', { id });
+    const at = ((body.playlist && body.playlist.entry) || []).map((e, i) => (e.id === want ? i : -1)).filter(i => i >= 0);
+    if (!at.length) return false;
+    await B().api('updatePlaylist', { playlistId: id, songIndexToRemove: at[Math.min(nth, at.length - 1)] });
+    return true;
   }
 
   /* Cover colours: dominant and most characterful colour of each cover, computed once from a
@@ -206,5 +242,8 @@
   }
 
   window.Zeus = window.Zeus || {};
-  window.Zeus.library = { load, loadPlaylist, cachedColors, computeColors, categories, categoryLabel };
+  window.Zeus.library = {
+    load, loadPlaylist, removeFromPlaylist, cachedColors, computeColors, categories, categoryLabel,
+    instrumentalByRule, instrumentalTitle, isVarious, pushRecent, collator
+  };
 })();

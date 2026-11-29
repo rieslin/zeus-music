@@ -1,11 +1,6 @@
-//! iOS integration.
-//! - Audio session set to Playback, as music apps do: playback goes on in the background and
-//!   with the silent switch on (the Info.plist declares the audio background mode).
-//! - Output devices: the system's Bluetooth and AirPlay picker, and the name and kind of the
-//!   current output (shown in the device panel and on the now playing screen).
-//! - Appearance: the window follows the app's theme, so the status bar text stays readable.
-//! - Now playing: the lock screen, Control Center and Dynamic Island entry, and the remote
-//!   commands (play, pause, skip, seek) that come back from them.
+//! iOS integration: the Playback audio session (background audio and the silent switch), the
+//! Bluetooth and AirPlay picker and the current output, window appearance after the app theme,
+//! haptic taps, and the lock screen and Control Center entry with its remote commands.
 
 use block2::RcBlock;
 use objc2::rc::{autoreleasepool, Retained};
@@ -53,6 +48,23 @@ pub fn current_route() -> Route {
         };
         Route { name: port.portName().to_string(), kind }
     }
+}
+
+/// A short tap of the Taptic Engine: "light" (play and pause), "medium" (long-press menus), "rigid" (the ends of the seek bar).
+pub fn haptic(w: &WebviewWindow, kind: &str) {
+    // UIImpactFeedbackStyle: light 0, medium 1, rigid 4
+    let style: isize = match kind {
+        "medium" => 1,
+        "rigid" => 4,
+        _ => 0,
+    };
+    let _ = w.run_on_main_thread(move || unsafe {
+        let Some(class) = AnyClass::get(c"UIImpactFeedbackGenerator") else { return };
+        let g: *mut AnyObject = msg_send![class, alloc];
+        let g: *mut AnyObject = msg_send![g, initWithStyle: style];
+        let Some(g) = Retained::from_raw(g) else { return };
+        let _: () = msg_send![&*g, impactOccurred];
+    });
 }
 
 /// The picker view stays attached (invisible) once created; tapping its button opens the system sheet.

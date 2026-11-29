@@ -1,5 +1,4 @@
-/* ZEUS MUSiC · panel below the macOS menu bar item: cover, title and artist, progress, play controls.
-   Same markup as the Windows taskbar strip; the window has rounded corners of its own. */
+/* ZEUS MUSiC · panel below the macOS menu bar item (same markup as the Windows taskbar strip). */
 :root {
   --bg: #181818; --ink: #f2f2f2; --ink-2: #a7a7a7;
   --hover: rgba(255, 255, 255, .08); --press: rgba(255, 255, 255, .05);
