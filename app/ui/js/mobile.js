@@ -80,7 +80,27 @@
       light: { top: rgbCss(hslToRgb(h, ls, .86)), deep: rgbCss(hslToRgb(h, ls * .7, .94)), bar: rgbCss(hslToRgb(h, ls * .8, .9)), mini: rgbCss(hslToRgb(h, ls * .9, .9)) }
     });
   }
-  const tone = album => { const w = washFor(album); return isLight() ? w.light : w; };
+  /* The chosen background's own wash */
+  function ownTone() {
+    const p = window.ZeusPaint.palette(settings.background, isLight() ? 'light' : 'dark');
+    return { top: p.washTop, deep: p.washDeep, bar: p.washBar, mini: `color-mix(in oklab, ${p.washTop} 60%, ${p.washDeep})` };
+  }
+  /* The cover colours as they are (the now-playing screen) */
+  const coverTone = album => { const w = washFor(album); return isLight() ? w.light : w; };
+  /* Pages and the mini player: the cover colours as they are, mixed into the background's own wash,
+     or the background's wash alone (pageColour of the chosen background) */
+  function tone(album) {
+    const w = washFor(album);
+    if (w === GRAPHITE_WASH) return ownTone();
+    const c = isLight() ? w.light : w;
+    const mode = (CFG.backgrounds[settings.background] || {}).pageColour;
+    if (mode !== 'blend' && mode !== 'own') return c;
+    const own = ownTone();
+    if (mode === 'own') return own;
+    const pct = Math.round(clamp(Number(CFG.coverBlend) || 0, 0, 1) * 100);
+    const mix = k => `color-mix(in oklab, ${c[k]} ${pct}%, ${own[k]})`;
+    return { top: mix('top'), deep: mix('deep'), bar: mix('bar'), mini: mix('mini') };
+  }
 
   /* Cover colours are measured once per cover (library.js) and cached on this phone */
   const colorPending = new Set();
@@ -352,7 +372,7 @@
     mini.setAttribute('aria-label', tr('playback.now-playing-name-tap-to-open', { name: t.title }));
   }
   function setWashVars(el, album) {
-    const w = tone(album);
+    const w = coverTone(album);
     el.style.setProperty('--w-top', w.top);
     el.style.setProperty('--w-deep', w.deep);
   }

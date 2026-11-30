@@ -105,7 +105,25 @@
       light: { top: rgbCss(hslToRgb(h, ls, .86)), deep: rgbCss(hslToRgb(h, ls * .7, .94)), bar: rgbCss(hslToRgb(h, ls * .8, .9)) }
     });
   }
-  const tintOf = album => { const w = washFor(album); return isLight() ? w.light.top : w.top; };
+  /* The chosen background's own header wash, for the current theme */
+  function ownWash() {
+    const p = window.ZeusPaint.palette(window.ZeusPaint.chosen(), isLight() ? 'light' : 'dark');
+    return { top: p.washTop, deep: p.washDeep, bar: p.washBar };
+  }
+  /* Header wash of a page: the cover colours as they are, mixed into the background's own wash,
+     or the background's wash alone (pageColour of the chosen background) */
+  function pageWash(wash) {
+    const own = ownWash();
+    if (!wash || wash === GRAPHITE_WASH) return own;
+    const c = isLight() ? wash.light : wash;
+    const mode = (CFG.backgrounds[window.ZeusPaint.chosen()] || {}).pageColour;
+    if (mode === 'own') return own;
+    if (mode !== 'blend') return c;
+    const pct = Math.round(clamp(Number(CFG.coverBlend) || 0, 0, 1) * 100);
+    const mix = k => `color-mix(in oklab, ${c[k]} ${pct}%, ${own[k]})`;
+    return { top: mix('top'), deep: mix('deep'), bar: mix('bar') };
+  }
+  const tintOf = album => pageWash(washFor(album)).top;
 
   /* Language: pick Japanese or traditional Chinese glyph forms where the text calls for them */
   const { KANA, langOf: detectLang } = window.Zeus.text;
@@ -742,8 +760,8 @@
   }
 
   function setWash(wash) {
-    const w0 = wash || GRAPHITE_WASH;
-    const w = isLight() ? (w0.light || LIGHT_GRAPHITE) : w0;
+    /* The lyrics page always takes the cover's own colours */
+    const w = mainEl.dataset.kind === 'lyrics' && wash && wash !== GRAPHITE_WASH ? (isLight() ? wash.light : wash) : pageWash(wash);
     mainEl.style.setProperty('--wash', w.top);
     mainEl.style.setProperty('--wash-deep', w.deep);
     mainEl.style.setProperty('--wash-bar', w.bar);
@@ -765,7 +783,7 @@
         if (current.v === v) { v.wash = washFor(wa); setWash(v.wash); }
       });
     }
-    if (v.kind === 'home' && current.v.kind !== 'home') mainEl.style.setProperty('--tint', isLight() ? '#ece6da' : '#3f3f3f');
+    if (v.kind === 'home' && current.v.kind !== 'home') mainEl.style.setProperty('--tint', ownWash().top);
     viewEl.innerHTML = v.html;
     topbar.innerHTML = v.top || '';
     topbar.classList.remove('is-on');
@@ -1831,6 +1849,7 @@
     for (const a of albums) a._wash = null;
     if (current.v.kind === 'settings') setWash(current.v.wash);
     else render({ transition: false, keepScroll: true });
+    if (current.v.kind === 'home') mainEl.style.setProperty('--tint', ownWash().top);
     renderSidebar();
     renderRP();
   }

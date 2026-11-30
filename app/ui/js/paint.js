@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const C = window.__ZEUS_CONFIG__.interface;
-  const SURFACE = { bg: '--bg', panel: '--panel', raised: '--raised', raised2: '--raised-2', raised3: '--raised-3', line: '--line', line2: '--line-2' };
+  const SURFACE = { bg: '--bg', panel: '--panel', raised: '--raised', raised2: '--raised-2', raised3: '--raised-3', line: '--line', line2: '--line-2', menu: '--menu', activeHover: '--active-hover' };
   const INK = { ink: '--ink', ink2: '--ink-2', ink3: '--ink-3', inkOff: '--ink-off' };
   const valid = name => (Object.prototype.hasOwnProperty.call(C.backgrounds, name) ? name : null);
 
