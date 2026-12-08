@@ -15,6 +15,8 @@ mod stream;
 mod taskbar;
 #[cfg(target_os = "macos")]
 mod testkit;
+#[cfg(windows)]
+mod tray;
 
 use api::{Session, SessionInfo};
 use player::{Cmd, PlayerHandle, Snapshot};
@@ -250,7 +252,12 @@ fn set_language(app: AppHandle, english: bool) {
         macos::relabel(&app);
     }
     #[cfg(windows)]
-    let _ = app.run_on_main_thread(taskbar::relabel);
+    {
+        let _ = app.run_on_main_thread(taskbar::relabel);
+        if !test_offscreen() {
+            tray::relabel(&app);
+        }
+    }
     #[cfg(not(any(target_os = "macos", windows)))]
     let _ = app;
 }
@@ -640,6 +647,12 @@ pub fn run() {
                 let hwnd = win.hwnd().map(|h| h.0 as isize).unwrap_or(0);
                 player.send(Cmd::InitMedia(hwnd));
                 taskbar::install(&handle, &win);
+                // A test run leaves the notification area alone.
+                if !test_offscreen() && appconfig::get().windows.tray_icon {
+                    if let Err(e) = tray::install(&handle) {
+                        eprintln!("notification area icon: {e}");
+                    }
+                }
             }
             // A test run stays out of the system's Now Playing and media keys.
             #[cfg(not(windows))]
@@ -660,6 +673,13 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| match event {
+            // Windows: the close button keeps the player on the taskbar, thumbnail buttons included;
+            // quitting goes through the notification area menu.
+            #[cfg(windows)]
+            tauri::WindowEvent::CloseRequested { api, .. } if window.label() == "main" && appconfig::get().windows.close_button_minimizes => {
+                api.prevent_close();
+                let _ = window.minimize();
+            }
             tauri::WindowEvent::CloseRequested { .. } if window.label() == "main" => quit(window.app_handle()),
             #[cfg(target_os = "macos")]
             tauri::WindowEvent::Focused(false) if window.label() == "menubar" => macos::panel_blurred(window),

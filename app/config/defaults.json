@@ -344,5 +344,9 @@
       "playedShare": 0.5,
       "playedMaxSeconds": 240
     }
+  },
+  "windows": {
+    "closeButtonMinimizes": true,
+    "trayIcon": true
   }
 }

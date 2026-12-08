@@ -5875,7 +5875,7 @@ dependencies = [
 
 [[package]]
 name = "zeus-music"
-version = "0.9.5"
+version = "0.9.6"
 dependencies = [
  "apple-native-keyring-store",
  "block2",

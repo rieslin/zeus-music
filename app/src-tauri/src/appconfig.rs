@@ -17,6 +17,17 @@ pub struct Config {
     pub network: Network,
     pub lyrics: Lyrics,
     pub playback: Playback,
+    pub windows: Windows,
+}
+
+/// Windows desktop behaviour
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Windows {
+    /// The main window's close button minimises it instead of quitting
+    pub close_button_minimizes: bool,
+    /// Icon in the notification area with the play controls
+    pub tray_icon: bool,
 }
 
 #[derive(Deserialize)]

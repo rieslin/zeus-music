@@ -1,6 +1,6 @@
 [package]
 name = "zeus-music"
-version = "0.9.5"
+version = "0.9.6"
 description = "ZEUS MUSiC · Self-hosted music player"
 authors = ["Zeus Insights"]
 license = "GPL-3.0-only"
